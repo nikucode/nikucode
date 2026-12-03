@@ -3,8 +3,6 @@
   <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/pixel-room-dark.svg?v=3be4f598a4" width="100%" alt="Cuarto pixel de nikucode: el monitor muestra sus últimos commits, la ventana el clima de Chile, la repisa sus lenguajes y su gato robot duerme en el suelo." />
 </picture>
 
-<sub>El monitor muestra mis últimos commits; la repisa guarda un libro por lenguaje que escribo y mi gato robot duerme en el suelo. La ventana mira el clima de Chile.</sub>
-
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-light.svg?v=3be4f598a4" />
   <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-dark.svg?v=3be4f598a4" width="100%" alt="Sobre nikucode: estudiante de Ingeniería en Computación e Informática, laboratorio propio y software libre." />
