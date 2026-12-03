@@ -1152,9 +1152,9 @@ def about_svg(mode: str, data: dict) -> str:
         f'font-size="40" font-weight="700" fill="{pal["text"]}">{esc(USER)}</text>'
     )
     description = [
-        "Estudiante de Ingeniería en Computación e Informática.",
-        "Laboratorio propio con Linux, servidores, electrónica y pixel art.",
-        "Física de partículas, software libre y soberanía digital.",
+        "Electrónica, microcontroladores y automatización con PLC.",
+        "Análisis de datos y simulación con Python, ROOT y Geant4.",
+        "Arte, sonido y experimentos con hardware reciclado.",
     ]
     for index, line in enumerate(description):
         out.append(
@@ -1410,9 +1410,7 @@ def build_readme(data: dict) -> str:
     )
     return f"""{picture("pixel-room-light.svg", "pixel-room-dark.svg", room_alt, version)}
 
-<sub>El monitor muestra mis últimos commits; la repisa guarda un libro por lenguaje que escribo y mi gato robot duerme en el suelo. La ventana mira el clima de {esc(LOCATION_NAME)}.</sub>
-
-{picture("about-light.svg", "about-dark.svg", "Sobre nikucode: estudiante de Ingeniería en Computación e Informática, laboratorio propio y software libre.", version)}
+{picture("about-light.svg", "about-dark.svg", "Sobre nikucode: electrónica, automatización, análisis de datos y arte experimental.", version)}
 
 {picture("hud-light.svg", "hud-dark.svg", f"Commits: {stats['commits']}, pull requests: {stats['prs']}, estrellas: {stats['stars']}, mejor racha: {stats['best_streak']} días.", version)}
 
