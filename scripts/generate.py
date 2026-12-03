@@ -881,9 +881,6 @@ def draw_cat(pal: dict) -> str:
     )
 
     # patas
-    robot.append(rect(698, 400, 16, 7, body))
-    robot.append(rect(700, 404, 3, 2, dark))
-    robot.append(rect(706, 404, 3, 2, dark))
     robot.append(rect(762, 400, 16, 7, body))
     robot.append(rect(764, 404, 3, 2, dark))
 
@@ -915,9 +912,19 @@ def draw_cat(pal: dict) -> str:
         f'{rect(690, 347, 6, 2, ear_dark)}'
         f"</g>"
     )
-    # ojos LED
+    # ojos LED (dormidos en reposo, abiertos al pasar el mouse)
     robot.append(
-        f'<g class="eyes">'
+        f'<g class="eyes-closed">'
+        f'{rect(681, 373, 3, 2, pal["robot_eye"])}'
+        f'{rect(684, 375, 6, 2, pal["robot_eye"])}'
+        f'{rect(690, 373, 3, 2, pal["robot_eye"])}'
+        f'{rect(699, 373, 3, 2, pal["robot_eye"])}'
+        f'{rect(702, 375, 6, 2, pal["robot_eye"])}'
+        f'{rect(708, 373, 3, 2, pal["robot_eye"])}'
+        f"</g>"
+    )
+    robot.append(
+        f'<g class="eyes"><g class="eyes-scale">'
         f'{rect(682, 370, 8, 8, pal["robot_eye"])}'
         f'{rect(680, 372, 12, 4, pal["robot_eye"])}'
         f'{rect(684, 372, 4, 4, pal["robot_pupil"])}'
@@ -926,20 +933,49 @@ def draw_cat(pal: dict) -> str:
         f'{rect(698, 372, 12, 4, pal["robot_eye"])}'
         f'{rect(702, 372, 4, 4, pal["robot_pupil"])}'
         f'{rect(704, 372, 2, 2, "#ffffff")}'
+        f"</g></g>"
+    )
+    # nariz y boca (dormida / contenta)
+    robot.append(rect(692, 382, 4, 3, ear))
+    robot.append(
+        f'<g class="mouth-sleep">{rect(690, 386, 10, 2, dark)}</g>'
+        f'<g class="mouth-happy">'
+        f'{rect(688, 386, 14, 2, dark)}'
+        f'{rect(690, 388, 10, 2, ear)}'
+        f'{rect(690, 390, 3, 2, dark)}'
+        f'{rect(697, 390, 3, 2, dark)}'
         f"</g>"
     )
-    # nariz, boca y tornillos
-    robot.append(rect(692, 382, 4, 3, ear))
-    robot.append(rect(690, 386, 10, 2, dark))
+    # tornillos
     robot.append(rect(674, 384, 4, 4, metal))
     robot.append(rect(710, 384, 4, 4, metal))
+    # pata delantera que saluda al pasar el mouse
+    robot.append(
+        f'<g class="paw">'
+        f'{rect(696, 396, 12, 9, body)}'
+        f'{rect(698, 398, 8, 2, light)}'
+        f'{rect(698, 403, 3, 2, dark)}'
+        f'{rect(703, 403, 3, 2, dark)}'
+        f"</g>"
+    )
 
-    out.append(f'<g class="robot">{"".join(robot)}</g>')
-
-    # Z animada
-    out.append(
+    heart = (
+        rect(650, 340, 4, 4, ear) + rect(658, 340, 4, 4, ear)
+        + rect(646, 344, 20, 4, ear) + rect(650, 348, 12, 4, ear)
+        + rect(654, 352, 4, 4, ear)
+    )
+    purr = (
+        f'<g class="purr">{heart}'
+        f'{pixel_text("prr", 626, 368, 2, ear)}</g>'
+    )
+    zzz = (
         f'<g class="zzz">{pixel_text("Z", 648, 344, 2, pal["robot_led"])}'
         f'{pixel_text("Z", 636, 328, 2, pal["robot_led"], cls="zsmall")}</g>'
+    )
+    out.append(
+        f'<g class="cat-zone"><g class="robot">{"".join(robot)}</g>{purr}{zzz}'
+        f'<rect class="cat-hit" x="640" y="332" width="216" height="80"/>'
+        f"</g>"
     )
     return "".join(out)
 
@@ -981,11 +1017,6 @@ def draw_clock(pal: dict, now: datetime) -> str:
 
 def draw_monitor(pal: dict, commit_lines: list[str]) -> str:
     out = []
-    # resplandor de la lámpara sobre el escritorio
-    out.append(
-        f'<polygon class="lamp-glow" points="256,236 320,236 350,300 226,300" '
-        f'fill="{pal["hud_amber"]}" opacity="0.05"/>'
-    )
     # marco y pantalla
     out.append(rect(316, 148, 320, 132, pal["ink"]))
     out.append(rect(324, 156, 304, 112, pal["screen"]))
@@ -1005,13 +1036,17 @@ def draw_monitor(pal: dict, commit_lines: list[str]) -> str:
             color = pal["screen_dim"] if index == 0 else pal["screen_text"]
             strip.append(pixel_text(line[:46], 334, 164 + index * 11, 1, color))
     out.append(
-        '<g clip-path="url(#screen-clip)"><g class="screen-scroll">'
+        '<g class="screen-on"><g clip-path="url(#screen-clip)"><g class="screen-scroll">'
         + "".join(strip)
         + "</g></g>"
+        + f'<rect class="cursor" x="616" y="238" width="6" height="8" '
+        f'fill="{pal["screen_text"]}"/></g>'
     )
     out.append(
-        f'<rect class="cursor" x="616" y="238" width="6" height="8" '
-        f'fill="{pal["screen_text"]}"/>'
+        '<g class="screen-off">'
+        '<rect x="324" y="156" width="304" height="112" fill="#070b12"/>'
+        '<polygon points="330,160 392,160 330,222" fill="#ffffff" opacity="0.04"/>'
+        "</g>"
     )
     out.append(
         f'<rect class="monitor-led" x="618" y="272" width="5" height="5" '
@@ -1031,11 +1066,23 @@ def draw_monitor(pal: dict, commit_lines: list[str]) -> str:
         f'<g class="steam"><rect x="546" y="276" width="3" height="9" fill="{pal["muted"]}" opacity="0.55"/>'
         f'<rect x="552" y="270" width="3" height="12" fill="{pal["muted"]}" opacity="0.4"/></g>'
     )
-    # lámpara
+    return "".join(out)
+
+
+def draw_lamp(pal: dict) -> str:
+    out = []
+    # resplandor sobre el escritorio
+    out.append(
+        f'<polygon class="lamp-glow" points="256,236 320,236 350,300 226,300" '
+        f'fill="{pal["hud_amber"]}" opacity="0.05"/>'
+    )
     out.append(rect(272, 292, 36, 8, pal["ink"]))
     out.append(rect(286, 236, 6, 58, pal["ink"]))
     out.append('<polygon points="256,236 320,236 306,214 270,214" fill="%s"/>' % pal["hud_amber"])
     out.append(rect(266, 234, 44, 4, "#ffe9a8"))
+    bulb_dim = rect(268, 216, 40, 18, "#ffe9a8", 'opacity="0.18"')
+    bulb_lit = rect(272, 218, 32, 14, "#fff3c4", 'opacity="0"')
+    out.append(f'<g class="lamp-bulb">{bulb_dim}{bulb_lit}</g>')
     return "".join(out)
 
 
@@ -1056,12 +1103,21 @@ def room_svg(mode: str, data: dict) -> str:
         for x in range(offset, 880, 120):
             out.append(rect(x, y, 3, 14, pal["floor_line"]))
 
-    out.append(draw_window(pal, data["weather"]))
+    out.append(
+        f'<g class="window-zone">{draw_window(pal, data["weather"])}'
+        f'<rect class="window-hit" x="30" y="30" width="236" height="200"/></g>'
+    )
     out.append(draw_poster(pal))
     out.append(draw_bookshelf(pal, data["languages"]))
-    out.append(draw_plant(pal))
+    out.append(
+        f'<g class="plant-zone">{draw_plant(pal)}'
+        f'<rect class="plant-hit" x="164" y="238" width="84" height="122"/></g>'
+    )
     out.append(draw_cat(pal))
-    out.append(draw_clock(pal, data["now"]))
+    out.append(
+        f'<g class="clock-zone">{draw_clock(pal, data["now"])}'
+        f'<rect class="clock-hit" x="766" y="34" width="70" height="70"/></g>'
+    )
 
     # cartel
     out.append(rect(348, 40, 212, 60, pal["shadow"], 'opacity="0.4"'))
@@ -1080,7 +1136,14 @@ def room_svg(mode: str, data: dict) -> str:
     out.append(rect(258, 356, 380, 4, pal["wood_dark"]))
     out.append(rect(252, 328, 380, 3, pal["wood_dark"], 'opacity="0.45"'))
 
-    out.append(draw_monitor(pal, data["commit_lines"]))
+    out.append(
+        f'<g class="lamp-zone">{draw_lamp(pal)}'
+        f'<rect class="lamp-hit" x="248" y="206" width="106" height="98"/></g>'
+    )
+    out.append(
+        f'<g class="monitor-zone">{draw_monitor(pal, data["commit_lines"])}'
+        f'<rect class="monitor-hit" x="310" y="142" width="332" height="166"/></g>'
+    )
     # sombra bajo el escritorio
     out.append(rect(250, 358, 396, 10, pal["shadow"], 'opacity="0.35"'))
 
@@ -1129,6 +1192,34 @@ def room_svg(mode: str, data: dict) -> str:
     @keyframes tick{to{transform:rotate(360deg)}}
     .lamp-glow{animation:lamp 5s ease-in-out infinite}
     @keyframes lamp{0%,100%{opacity:.05}50%{opacity:.09}}
+    .window-hit,.plant-hit,.clock-hit,.cat-hit,.monitor-hit,.lamp-hit{fill:#ffffff;opacity:0;pointer-events:all}
+    .window-zone,.plant-zone,.clock-zone,.cat-zone,.monitor-zone,.lamp-zone{cursor:pointer}
+    .window-zone:is(:hover,.zoom) .cloud{animation-duration:1.6s}
+    .window-zone:is(:hover,.zoom) .twinkle{animation-duration:1.1s}
+    .plant-zone:hover .plant-sway,.plant-zone.shake .plant-sway{animation-duration:1.5s}
+    .clock-zone:is(:hover,.spin) .second-hand{animation-duration:1.2s}
+    .cat-zone:is(:hover,.poked) .robot{animation-duration:1.7s}
+    .cat-zone:is(:hover,.poked) .eyes{opacity:1}
+    .cat-zone:is(:hover,.poked) .eyes-closed{opacity:0}
+    .cat-zone:is(:hover,.poked) .eyes-scale{transform:scale(1.12)}
+    .cat-zone:is(:hover,.poked) .tail{animation-duration:.7s}
+    .cat-zone:is(:hover,.poked) .paw{transform:translate(0,-12px) rotate(-10deg)}
+    .cat-zone:is(:hover,.poked) .mouth-sleep{opacity:0}
+    .cat-zone:is(:hover,.poked) .mouth-happy{opacity:1}
+    .cat-zone:is(:hover,.poked) .zzz{opacity:0;animation:none}
+    .cat-zone:is(:hover,.poked) .purr{opacity:1;animation:purr 2.2s ease-in-out infinite}
+    @keyframes purr{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+    .eyes-scale,.paw,.mouth-sleep,.mouth-happy,.zzz,.purr,.eyes,.eyes-closed,.screen-on,.screen-off,.lamp-glow,.lamp-bulb rect{transition:opacity .22s ease, transform .22s ease}
+    .eyes{opacity:0}
+    .eyes-scale{transform-box:fill-box;transform-origin:center}
+    .paw{transform-box:view-box;transform-origin:702px 402px}
+    .purr,.mouth-happy,.screen-off{opacity:0}
+    .monitor-zone:is(:hover,.off) .screen-on{opacity:0}
+    .monitor-zone:is(:hover,.off) .screen-off{opacity:1}
+    .monitor-zone:is(:hover,.off) .monitor-led{fill:#f0a23c}
+    .lamp-zone:is(:hover,.lit) .lamp-glow{opacity:.15}
+    .lamp-zone:is(:hover,.lit) .lamp-bulb rect:first-child{opacity:.4}
+    .lamp-zone:is(:hover,.lit) .lamp-bulb rect:last-child{opacity:.5}
     """
     defs = f'<style>{style}</style><clipPath id="screen-clip"><rect x="330" y="160" width="292" height="90"/></clipPath>'
     return svg_doc(880, 448, "".join(out), defs)
@@ -1420,13 +1511,107 @@ def build_readme(data: dict) -> str:
 
 {picture("log-light.svg", "log-dark.svg", f"{stats['total']} contribuciones en los últimos 12 meses. Racha actual: {stats['current_streak']} días.", version)}
 
-<sub>Cuarto pixel dibujado a mano con SVG y refrescado por GitHub Actions · sin generadores de pago ˘ω˘</sub>
+<sub>Cuarto pixel dibujado a mano con SVG y refrescado por GitHub Actions · sin generadores de pago · <a href="https://{USER}.github.io/{USER}/">versión interactiva</a> ˘ω˘</sub>
 """
 
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
+
+PAGE_TEMPLATE = """<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cuarto de __USER__</title>
+<meta name="description" content="Cuarto pixel interactivo con datos reales de __USER__: commits, clima, lenguajes y contribuciones.">
+<style>
+html{color-scheme:dark light;background:#0d1018}
+html[data-theme="light"]{background:#f7f2e7}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 20px 34px;box-sizing:border-box;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e6edf3;transition:background .25s ease,color .25s ease}
+html[data-theme="light"] body{background:#f7f2e7;color:#1a1f2b}
+.room{width:min(880px,100%)}
+.room svg{display:none;width:100%;height:auto;border-radius:14px;box-shadow:0 22px 60px rgba(0,0,0,.5)}
+html[data-theme="light"] .room svg{box-shadow:0 22px 60px rgba(90,70,40,.2)}
+.room svg.on{display:block}
+.hint{margin:0;font-size:14px;opacity:.7;text-align:center}
+.links{margin:0;display:flex;gap:16px;font-size:13px;opacity:.75}
+a{color:inherit;text-underline-offset:3px}
+.theme{position:fixed;top:14px;right:14px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;opacity:.65}
+.theme:hover{opacity:1}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button">modo claro</button>
+<div class="room" id="room">__ROOM_DARK__ __ROOM_LIGHT__</div>
+<p class="hint">Toca el gato, apaga el monitor, enciende la lámpara ˘ω˘</p>
+<noscript><p class="hint">Activa JavaScript para jugar con las interacciones.</p></noscript>
+<p class="links"><a href="https://github.com/__USER__/__USER__">repositorio</a> · <a href="https://github.com/__USER__">perfil de GitHub</a></p>
+<script>
+(function () {
+  var root = document.documentElement;
+  var button = document.getElementById("theme");
+  var rooms = document.querySelectorAll(".room svg");
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+    rooms.forEach(function (svg) {
+      svg.classList.toggle("on", svg.dataset.mode === theme);
+    });
+    button.textContent = theme === "dark" ? "modo claro" : "modo oscuro";
+  }
+
+  var prefersLight = window.matchMedia("(prefers-color-scheme: light)");
+  apply(prefersLight.matches ? "light" : "dark");
+  prefersLight.addEventListener("change", function (event) {
+    apply(event.matches ? "light" : "dark");
+  });
+  button.addEventListener("click", function () {
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  function poke(zone, cls, ms) {
+    zone.classList.add(cls);
+    setTimeout(function () { zone.classList.remove(cls); }, ms);
+  }
+
+  var zones = ["cat-zone", "monitor-zone", "lamp-zone", "plant-zone", "clock-zone"];
+
+  rooms.forEach(function (svg) {
+    svg.addEventListener("click", function (event) {
+      var zone = event.target.closest(
+        ".cat-zone,.monitor-zone,.lamp-zone,.plant-zone,.clock-zone"
+      );
+      if (!zone) return;
+      var kind = zones.filter(function (name) {
+        return zone.classList.contains(name);
+      })[0];
+      var all = document.querySelectorAll(".room ." + kind);
+      all.forEach(function (target) {
+        if (kind === "cat-zone") poke(target, "poked", 1800);
+        else if (kind === "plant-zone") poke(target, "shake", 1200);
+        else if (kind === "clock-zone") poke(target, "spin", 2500);
+        else target.classList.toggle(kind === "monitor-zone" ? "off" : "lit");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def build_page(rooms: dict[str, str]) -> str:
+    dark = rooms["dark"].replace("<svg ", '<svg data-mode="dark" ', 1)
+    light = rooms["light"].replace("<svg ", '<svg data-mode="light" ', 1)
+    return (
+        PAGE_TEMPLATE.replace("__ROOM_DARK__", dark)
+        .replace("__ROOM_LIGHT__", light)
+        .replace("__USER__", USER)
+    )
 
 
 def write(name: str, content: str) -> None:
@@ -1465,9 +1650,12 @@ def main() -> int:
 
     print(f"  {len(repos)} repos · {len(languages)} lenguajes · clima {weather['kind']} "
           f"{weather['temp']}°C · {contrib['total']} contribuciones")
+    rooms = {}
     for mode in ("dark", "light"):
         print(f"sección {mode}")
-        write(f"pixel-room-{mode}.svg", room_svg(mode, data))
+        room = room_svg(mode, data)
+        rooms[mode] = room
+        write(f"pixel-room-{mode}.svg", room)
         write(f"about-{mode}.svg", about_svg(mode, data))
         write(f"hud-{mode}.svg", hud_svg(mode, data))
         write(f"projects-{mode}.svg", section_header_svg(mode, "PROYECTOS"))
@@ -1478,6 +1666,13 @@ def main() -> int:
     readme = build_readme(data)
     (ROOT / "README.md").write_text(readme, encoding="utf-8")
     print(f"  README.md ({len(readme) // 1024} KiB)")
+
+    docs = ROOT / "docs"
+    docs.mkdir(exist_ok=True)
+    page = build_page(rooms)
+    (docs / "index.html").write_text(page, encoding="utf-8")
+    (docs / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"  docs/index.html ({len(page) // 1024} KiB)")
     return 0
 
 
