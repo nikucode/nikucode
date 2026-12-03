@@ -253,6 +253,16 @@ COMMON = {
     "cat": "#e8b27a",
     "cat_dark": "#c98f57",
     "cat_dark2": "#a9713f",
+    "robot": "#272731",
+    "robot_light": "#3c3c49",
+    "robot_dark": "#15151b",
+    "robot_ear": "#ff8fbf",
+    "robot_ear_dark": "#c95c92",
+    "robot_eye": "#f7f3e8",
+    "robot_pupil": "#17171f",
+    "robot_metal": "#9aa4b2",
+    "robot_grille": "#707080",
+    "robot_led": "#7ee2ff",
     "paper": "#f3e9c7",
     "paper_shade": "#d8cba8",
     "ink": "#12161f",
@@ -600,7 +610,13 @@ def draw_stars(pal: dict, x: int, y: int, w: int, h: int) -> str:
         px = x + rng.randint(8, w - 10)
         py = y + rng.randint(8, h - 10)
         size = rng.choice((2, 2, 3))
-        out.append(rect(px, py, size, size, pal["star"], 'opacity="0.9"'))
+        delay = rng.uniform(0, 3.6)
+        out.append(
+            rect(
+                px, py, size, size, pal["star"],
+                f'class="twinkle" style="animation-delay:-{delay:.1f}s"',
+            )
+        )
     return "".join(out)
 
 
@@ -609,10 +625,15 @@ def draw_sun(cx: int, cy: int, pal: dict) -> str:
     for dy in range(-18, 18, 6):
         half = int(math.sqrt(max(0, 18 * 18 - dy * dy)))
         out.append(rect(cx - half, cy + dy, half * 2, 6, pal["sun"]))
+    rays = []
     for dx, dy in ((0, -30), (0, 24), (-30, 0), (24, 0)):
-        out.append(rect(cx + dx - 3, cy + dy, 6, 6, pal["sun"]))
+        rays.append(rect(cx + dx - 3, cy + dy, 6, 6, pal["sun"]))
     for dx, dy in ((-24, -24), (18, -24), (-24, 18), (18, 18)):
-        out.append(rect(cx + dx, cy + dy, 6, 6, pal["sun"]))
+        rays.append(rect(cx + dx, cy + dy, 6, 6, pal["sun"]))
+    out.append(
+        f'<g class="rays" style="transform-origin:{cx}px {cy}px">'
+        f'{"".join(rays)}</g>'
+    )
     return "".join(out)
 
 
@@ -789,66 +810,136 @@ def draw_plant(pal: dict) -> str:
     out.append(rect(172, 314, 52, 8, pal["pot_dark"]))
     out.append(rect(176, 322, 44, 32, pal["pot"]))
     out.append(rect(180, 326, 8, 24, "#ffffff", 'opacity="0.08"'))
-    out.append(rect(198, 286, 6, 28, pal["leaf_dark"]))
-    out.append(rect(188, 292, 12, 6, pal["leaf"]))
-    out.append(rect(202, 284, 14, 6, pal["leaf"]))
-    out.append(rect(184, 272, 8, 14, pal["leaf_dark"]))
-    out.append(rect(178, 268, 8, 6, pal["leaf"]))
-    out.append(rect(206, 268, 8, 14, pal["leaf_dark"]))
-    out.append(rect(212, 264, 10, 6, pal["leaf"]))
-    out.append(rect(194, 252, 6, 20, pal["leaf_dark"]))
-    out.append(rect(196, 246, 14, 6, pal["leaf"]))
-    out.append(rect(184, 254, 10, 6, pal["leaf"]))
+    foliage = [
+        rect(198, 286, 6, 28, pal["leaf_dark"]),
+        rect(188, 292, 12, 6, pal["leaf"]),
+        rect(202, 284, 14, 6, pal["leaf"]),
+        rect(184, 272, 8, 14, pal["leaf_dark"]),
+        rect(178, 268, 8, 6, pal["leaf"]),
+        rect(206, 268, 8, 14, pal["leaf_dark"]),
+        rect(212, 264, 10, 6, pal["leaf"]),
+        rect(194, 252, 6, 20, pal["leaf_dark"]),
+        rect(196, 246, 14, 6, pal["leaf"]),
+        rect(184, 254, 10, 6, pal["leaf"]),
+    ]
+    out.append(f'<g class="plant-sway">{"".join(foliage)}</g>')
     return "".join(out)
 
 
 def draw_cat(pal: dict) -> str:
+    """Gato robot inspirado en los muñecos de la foto de perfil."""
     out = []
     # alfombra y sombra
     out.append(rect(650, 404, 186, 10, pal["floor_light"], 'opacity="0.55"'))
     out.append(rect(650, 404, 186, 3, "#ffffff", 'opacity="0.08"'))
     out.append(rect(674, 402, 140, 7, pal["shadow"], 'opacity="0.4"'))
 
-    # cola enrollada
-    out.append(rect(786, 390, 18, 7, pal["cat"]))
-    out.append(rect(800, 376, 7, 21, pal["cat"]))
-    out.append(rect(792, 372, 15, 7, pal["cat_dark"]))
-    out.append(rect(792, 372, 15, 2, pal["cat_dark2"]))
+    body = pal["robot"]
+    light = pal["robot_light"]
+    dark = pal["robot_dark"]
+    ear = pal["robot_ear"]
+    ear_dark = pal["robot_ear_dark"]
+    metal = pal["robot_metal"]
 
-    # cuerpo y patas traseras
-    out.append(rect(704, 380, 86, 26, pal["cat"]))
-    out.append(rect(704, 396, 86, 10, pal["cat_dark"]))
-    out.append(rect(758, 396, 32, 8, pal["cat_dark"]))
-    for stripe_x in (722, 744, 766):
-        out.append(rect(stripe_x, 380, 6, 16, pal["cat_dark2"], 'opacity="0.55"'))
-    out.append(rect(736, 400, 14, 6, pal["cat"]))
-    out.append(rect(738, 404, 3, 2, pal["cat_dark2"]))
-    out.append(rect(744, 404, 3, 2, pal["cat_dark2"]))
+    robot = []
+    # cola metálica con punta rosa
+    # base de carga
+    out.append(rect(690, 404, 112, 5, dark))
+    out.append(
+        f'<rect class="charge" x="698" y="405" width="96" height="2" '
+        f'fill="{pal["robot_led"]}" opacity="0.45"/>'
+    )
+
+    robot.append(
+        f'<g class="tail">'
+        f'{rect(784, 392, 20, 6, body)}'
+        f'{rect(800, 384, 6, 14, body)}'
+        f'{rect(798, 381, 10, 5, metal)}'
+        f'{rect(806, 374, 8, 8, ear)}'
+        f'{rect(808, 376, 4, 2, "#ffd1e4")}'
+        f"</g>"
+    )
+
+    # cuerpo redondeado
+    robot.append(rect(710, 380, 76, 26, body))
+    robot.append(rect(706, 384, 84, 18, body))
+    robot.append(rect(710, 380, 76, 3, light))
+    robot.append(rect(706, 384, 84, 3, light))
+    robot.append(rect(706, 400, 84, 6, dark))
+    # rejilla del pecho
+    for gx in (718, 728, 738):
+        for gy in (384, 392):
+            robot.append(rect(gx, gy, 4, 4, pal["robot_grille"]))
+    # placa de la panza y LED
+    robot.append(rect(744, 394, 34, 8, metal))
+    robot.append(rect(746, 396, 30, 4, pal["paper"]))
+    robot.append(rect(758, 396, 5, 4, ear))
+    robot.append(rect(748, 380, 14, 14, pal["robot_led"], 'opacity="0.12"'))
+    robot.append(
+        f'<rect class="chest-led" x="752" y="384" width="5" height="5" '
+        f'fill="{pal["robot_led"]}"/>'
+    )
+
+    # patas
+    robot.append(rect(698, 400, 16, 7, body))
+    robot.append(rect(700, 404, 3, 2, dark))
+    robot.append(rect(706, 404, 3, 2, dark))
+    robot.append(rect(762, 400, 16, 7, body))
+    robot.append(rect(764, 404, 3, 2, dark))
 
     # cabeza
-    out.append(rect(672, 364, 42, 34, pal["cat"]))
-    out.append(rect(672, 364, 42, 6, pal["cat_dark"]))
-    out.append(rect(666, 384, 10, 12, pal["cat"]))
-    out.append(rect(666, 394, 10, 4, pal["cat_dark"]))
+    robot.append(rect(676, 362, 36, 36, body))
+    robot.append(rect(672, 366, 44, 28, body))
+    robot.append(rect(676, 362, 36, 3, light))
+    robot.append(rect(672, 366, 44, 3, light))
+    robot.append(rect(678, 394, 32, 4, dark))
     # orejas
-    out.append('<polygon points="674,366 681,346 690,366" fill="%s"/>' % pal["cat"])
-    out.append('<polygon points="696,366 703,346 712,366" fill="%s"/>' % pal["cat"])
-    out.append('<polygon points="678,364 682,354 687,364" fill="%s"/>' % pal["cat_dark2"])
-    out.append('<polygon points="699,364 703,354 708,364" fill="%s"/>' % pal["cat_dark2"])
-    # cara dormida y bigotes
-    out.append(rect(680, 380, 10, 2, pal["cat_dark2"]))
-    out.append(rect(700, 380, 10, 2, pal["cat_dark2"]))
-    out.append(rect(666, 386, 4, 4, pal["cat_dark2"]))
-    out.append(rect(658, 388, 8, 1, pal["cat_dark2"], 'opacity="0.8"'))
-    out.append(rect(658, 392, 8, 1, pal["cat_dark2"], 'opacity="0.8"'))
-    out.append(rect(658, 396, 8, 1, pal["cat_dark2"], 'opacity="0.8"'))
-    out.append(rect(690, 400, 14, 6, pal["cat"]))
-    out.append(rect(692, 404, 3, 2, pal["cat_dark2"]))
+    robot.append(
+        f'<polygon points="676,364 682,346 690,364" fill="{ear}"/>'
+        f'<polygon points="679,362 682,353 687,362" fill="{ear_dark}"/>'
+    )
+    robot.append(
+        f'<g class="ear-r">'
+        f'<polygon points="698,364 704,346 712,364" fill="{ear}"/>'
+        f'<polygon points="701,362 704,353 709,362" fill="{ear_dark}"/>'
+        f"</g>"
+    )
+    # antena con baliza
+    glow = rect(683, 336, 20, 16, ear, 'opacity="0.14"')
+    robot.append(rect(691, 348, 4, 16, metal))
+    robot.append(rect(688, 360, 10, 4, dark))
+    robot.append(
+        f'<g class="antenna">{glow}'
+        f'{rect(687, 340, 12, 9, ear)}'
+        f'{rect(689, 342, 6, 2, "#ffd1e4")}'
+        f'{rect(690, 347, 6, 2, ear_dark)}'
+        f"</g>"
+    )
+    # ojos LED
+    robot.append(
+        f'<g class="eyes">'
+        f'{rect(682, 370, 8, 8, pal["robot_eye"])}'
+        f'{rect(680, 372, 12, 4, pal["robot_eye"])}'
+        f'{rect(684, 372, 4, 4, pal["robot_pupil"])}'
+        f'{rect(686, 372, 2, 2, "#ffffff")}'
+        f'{rect(700, 370, 8, 8, pal["robot_eye"])}'
+        f'{rect(698, 372, 12, 4, pal["robot_eye"])}'
+        f'{rect(702, 372, 4, 4, pal["robot_pupil"])}'
+        f'{rect(704, 372, 2, 2, "#ffffff")}'
+        f"</g>"
+    )
+    # nariz, boca y tornillos
+    robot.append(rect(692, 382, 4, 3, ear))
+    robot.append(rect(690, 386, 10, 2, dark))
+    robot.append(rect(674, 384, 4, 4, metal))
+    robot.append(rect(710, 384, 4, 4, metal))
+
+    out.append(f'<g class="robot">{"".join(robot)}</g>')
 
     # Z animada
     out.append(
-        f'<g class="zzz">{pixel_text("Z", 648, 344, 2, pal["muted"])}'
-        f'{pixel_text("Z", 636, 328, 2, pal["muted"])}</g>'
+        f'<g class="zzz">{pixel_text("Z", 648, 344, 2, pal["robot_led"])}'
+        f'{pixel_text("Z", 636, 328, 2, pal["robot_led"], cls="zsmall")}</g>'
     )
     return "".join(out)
 
@@ -877,12 +968,24 @@ def draw_clock(pal: dict, now: datetime) -> str:
         f'y2="{round(cy - math.cos(minute_angle) * 18)}" stroke="{pal["ink"]}" '
         f'stroke-width="3" stroke-linecap="square"/>'
     )
+    out.append(
+        f'<g class="second-hand">'
+        f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - 22}" '
+        f'stroke="{pal["hud_rose"]}" stroke-width="2"/>'
+        f'<rect x="{cx - 2}" y="{cy}" width="4" height="7" fill="{pal["hud_rose"]}"/>'
+        f"</g>"
+    )
     out.append(rect(cx - 3, cy - 3, 6, 6, pal["ink"]))
     return "".join(out)
 
 
 def draw_monitor(pal: dict, commit_lines: list[str]) -> str:
     out = []
+    # resplandor de la lámpara sobre el escritorio
+    out.append(
+        f'<polygon class="lamp-glow" points="256,236 320,236 350,300 226,300" '
+        f'fill="{pal["hud_amber"]}" opacity="0.05"/>'
+    )
     # marco y pantalla
     out.append(rect(316, 148, 320, 132, pal["ink"]))
     out.append(rect(324, 156, 304, 112, pal["screen"]))
@@ -893,17 +996,26 @@ def draw_monitor(pal: dict, commit_lines: list[str]) -> str:
     out.append(rect(442, 294, 68, 8, pal["ink"]))
     out.append(rect(446, 294, 60, 3, "#2b3145"))
 
-    lines = ["$ git log --oneline"] + commit_lines
-    clipped = []
-    for index, line in enumerate(lines[:8]):
-        color = pal["screen_text"] if index else pal["screen_dim"]
-        clipped.append(
-            pixel_text(line[:46], 334, 164 + index * 11, 1, color)
-        )
+    lines = (["$ git log --oneline"] + commit_lines)[:8]
+    while len(lines) < 8:
+        lines.append("")
+    strip = []
+    for _ in range(2):
+        for index, line in enumerate(lines):
+            color = pal["screen_dim"] if index == 0 else pal["screen_text"]
+            strip.append(pixel_text(line[:46], 334, 164 + index * 11, 1, color))
     out.append(
-        '<g clip-path="url(#screen-clip)">' + "".join(clipped) +
-        f'{pixel_text("_", 334, 164 + min(len(lines), 8) * 11, 1, pal["screen_text"], cls="cursor")}'
-        "</g>"
+        '<g clip-path="url(#screen-clip)"><g class="screen-scroll">'
+        + "".join(strip)
+        + "</g></g>"
+    )
+    out.append(
+        f'<rect class="cursor" x="616" y="238" width="6" height="8" '
+        f'fill="{pal["screen_text"]}"/>'
+    )
+    out.append(
+        f'<rect class="monitor-led" x="618" y="272" width="5" height="5" '
+        f'fill="{pal["hud_green"]}"/>'
     )
     # teclado, mouse y taza
     out.append(rect(366, 304, 124, 9, pal["ink"]))
@@ -978,20 +1090,47 @@ def room_svg(mode: str, data: dict) -> str:
     @keyframes drift{from{transform:translateX(-5px)}to{transform:translateX(6px)}}
     .sun{animation:pulse 5s ease-in-out infinite}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.82}}
+    .rays{animation:spin 36s linear infinite;transform-box:view-box}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .twinkle{animation:twinkle 3.6s ease-in-out infinite}
+    @keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
     .drop{animation:fall 1.3s linear infinite}
     @keyframes fall{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(18px);opacity:0}}
     .flake{animation:snowfall 2.4s linear infinite}
     @keyframes snowfall{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(20px);opacity:0}}
     .fog{animation:fogmove 4s ease-in-out infinite alternate}
     @keyframes fogmove{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
-    .cursor{animation:blink 1.1s steps(2,start) infinite}
-    @keyframes blink{to{visibility:hidden}}
+    .cursor{animation:caret 1.1s steps(2,start) infinite}
+    @keyframes caret{to{visibility:hidden}}
+    .screen-scroll{animation:scroll 30s linear infinite}
+    @keyframes scroll{to{transform:translateY(-88px)}}
     .zzz{animation:float 3.6s ease-in-out infinite}
-    @keyframes float{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(-5px);opacity:1}}
+    @keyframes float{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-5px);opacity:1}}
     .steam{animation:steam 3s ease-in-out infinite}
-    @keyframes steam{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:.8}}
+    @keyframes steam{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:.8}}
+    .robot{animation:bob 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+    .eyes{animation:blink 6s infinite;transform-box:fill-box;transform-origin:center}
+    @keyframes blink{0%,90%,100%{transform:scaleY(1)}93%,96%{transform:scaleY(.12)}}
+    .tail{animation:wag 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+    @keyframes wag{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(8deg)}}
+    .ear-r{animation:twitch 7s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+    @keyframes twitch{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-8deg)}94%{transform:rotate(5deg)}}
+    .antenna{animation:beacon 2.4s ease-in-out infinite}
+    @keyframes beacon{0%,100%{opacity:.55}50%{opacity:1}}
+    .chest-led{animation:ledpulse 2s steps(2,start) infinite}
+    .monitor-led{animation:ledpulse 2.6s steps(2,start) infinite}
+    .charge{animation:charge 2.8s ease-in-out infinite}
+    @keyframes ledpulse{0%,100%{opacity:1}50%{opacity:.2}}
+    @keyframes charge{0%,100%{opacity:.2}50%{opacity:.75}}
+    .plant-sway{animation:sway 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+    @keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+    .second-hand{animation:tick 60s steps(60) infinite;transform-box:view-box;transform-origin:800px 68px}
+    @keyframes tick{to{transform:rotate(360deg)}}
+    .lamp-glow{animation:lamp 5s ease-in-out infinite}
+    @keyframes lamp{0%,100%{opacity:.05}50%{opacity:.09}}
     """
-    defs = f'<style>{style}</style><clipPath id="screen-clip"><rect x="330" y="160" width="292" height="102"/></clipPath>'
+    defs = f'<style>{style}</style><clipPath id="screen-clip"><rect x="330" y="160" width="292" height="90"/></clipPath>'
     return svg_doc(880, 448, "".join(out), defs)
 
 
@@ -1267,11 +1406,11 @@ def build_readme(data: dict) -> str:
     room_alt = (
         f"Cuarto pixel de {USER}: el monitor muestra sus últimos commits, "
         f"la ventana el clima de {LOCATION_NAME}, la repisa sus lenguajes "
-        f"y el gato duerme en el suelo."
+        f"y su gato robot duerme en el suelo."
     )
     return f"""{picture("pixel-room-light.svg", "pixel-room-dark.svg", room_alt, version)}
 
-<sub>El monitor muestra mis últimos commits; la repisa guarda un libro por lenguaje que escribo. La ventana mira el clima de {esc(LOCATION_NAME)}.</sub>
+<sub>El monitor muestra mis últimos commits; la repisa guarda un libro por lenguaje que escribo y mi gato robot duerme en el suelo. La ventana mira el clima de {esc(LOCATION_NAME)}.</sub>
 
 {picture("about-light.svg", "about-dark.svg", "Sobre nikucode: estudiante de Ingeniería en Computación e Informática, laboratorio propio y software libre.", version)}
 
