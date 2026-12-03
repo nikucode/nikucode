@@ -1,0 +1,58 @@
+name: Refrescar README pixel
+
+on:
+  schedule:
+    # Todos los días a las 09:17 de Chile (12:17 UTC).
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "requirements.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-pixel
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Generar SVGs y README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: nikucode
+          LOCATION_NAME: Chile
+          LATITUDE: "-33.4489"
+          LONGITUDE: "-70.6693"
+          TIMEZONE: America/Santiago
+        run: python scripts/generate.py
+
+      - name: Publicar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          if git diff --cached --quiet; then
+            echo "Sin cambios por hoy."
+          else
+            git commit -m "chore: refrescar cuarto pixel"
+            git push
+          fi
