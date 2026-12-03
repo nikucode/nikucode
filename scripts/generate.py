@@ -1102,8 +1102,8 @@ def room_svg(mode: str, data: dict) -> str:
     @keyframes fogmove{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
     .cursor{animation:caret 1.1s steps(2,start) infinite}
     @keyframes caret{to{visibility:hidden}}
-    .screen-scroll{animation:scroll 30s linear infinite}
-    @keyframes scroll{to{transform:translateY(-88px)}}
+    .screen-scroll{animation:scroll 45s linear infinite}
+    @keyframes scroll{0%,20%{transform:translateY(0)}80%,100%{transform:translateY(-88px)}}
     .zzz{animation:float 3.6s ease-in-out infinite}
     @keyframes float{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-5px);opacity:1}}
     .steam{animation:steam 3s ease-in-out infinite}
