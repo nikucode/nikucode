@@ -578,8 +578,8 @@ def pixel_avatar(url: str) -> str:
             ((width - side) // 2, (height - side) // 2,
              (width + side) // 2, (height + side) // 2)
         )
-        image = image.resize((28, 28), Image.LANCZOS)
-        image = image.resize((112, 112), Image.NEAREST)
+        image = image.resize((36, 36), Image.LANCZOS)
+        image = image.resize((108, 108), Image.NEAREST)
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
         raw = buffer.getvalue()
