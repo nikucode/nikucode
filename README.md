@@ -5,7 +5,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-light.svg?v=3be4f598a4" />
-  <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-dark.svg?v=3be4f598a4" width="100%" alt="Sobre nikucode: estudiante de Ingeniería en Computación e Informática, laboratorio propio y software libre." />
+  <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-dark.svg?v=3be4f598a4" width="100%" alt="Sobre nikucode: colectivo de estudiantes, laboratorio propio y software libre." />
 </picture>
 
 <picture>
