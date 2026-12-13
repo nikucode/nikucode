@@ -3,18 +3,6 @@
   <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/pixel-room-dark.svg?v=967cb89960" width="100%" alt="Cuarto pixel de nikucode: el monitor muestra sus últimos commits, la ventana el clima de Chile, la repisa sus lenguajes y su gato robot duerme en el suelo." />
 </picture>
 
-## cuadernos de aprendizaje
-
-aprender, experimentar, cuestionar y compartir conocimientos. (^_^)/
-
-### 01 · MiniNeutron
-
-**del fenómeno físico al dato — Volumen I**
-
-fundamentos de instrumentación científica.
-
-[Cuaderno PDF](https://nikucode.github.io/MiniNeutron/volumen-01/main.pdf) · [Laboratorio interactivo](https://nikucode.github.io/MiniNeutron/volumen-01/laboratorio.html) · [Página educativa](https://nikucode.github.io/MiniNeutron/) · [Repositorio](https://github.com/nikucode/MiniNeutron)
-
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-light.svg?v=967cb89960" />
   <img src="https://raw.githubusercontent.com/nikucode/nikucode/main/assets/about-dark.svg?v=967cb89960" width="100%" alt="Sobre nikucode: electrónica, automatización, análisis de datos y arte experimental." />

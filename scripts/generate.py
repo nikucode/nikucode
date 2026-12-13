@@ -58,27 +58,6 @@ LANG_COLORS = {
     "PHP": "#4F5D95",
 }
 
-LEARNING_NOTEBOOKS = [
-    {
-        "number": "01",
-        "project": "MiniNeutron",
-        "title": "del fenómeno físico al dato — Volumen I",
-        "subtitle": "fundamentos de instrumentación científica.",
-        "links": [
-            (
-                "Cuaderno PDF",
-                "https://nikucode.github.io/MiniNeutron/volumen-01/main.pdf",
-            ),
-            (
-                "Laboratorio interactivo",
-                "https://nikucode.github.io/MiniNeutron/volumen-01/laboratorio.html",
-            ),
-            ("Página educativa", "https://nikucode.github.io/MiniNeutron/"),
-            ("Repositorio", "https://github.com/nikucode/MiniNeutron"),
-        ],
-    },
-]
-
 # ---------------------------------------------------------------------------
 # Fuente pixel 5x7
 # ---------------------------------------------------------------------------
@@ -1490,32 +1469,6 @@ def picture(
     )
 
 
-def learning_notebooks_md(notebooks: list[dict]) -> str:
-    """Genera el acceso textual a cuadernos sin depender de los SVG."""
-    lines = [
-        "## cuadernos de aprendizaje",
-        "",
-        "aprender, experimentar, cuestionar y compartir conocimientos. (^_^)/",
-    ]
-    for notebook in notebooks:
-        links = " · ".join(
-            f"[{label}]({url})" for label, url in notebook["links"]
-        )
-        lines.extend(
-            [
-                "",
-                f"### {notebook['number']} · {notebook['project']}",
-                "",
-                f"**{notebook['title']}**",
-                "",
-                notebook["subtitle"],
-                "",
-                links,
-            ]
-        )
-    return "\n".join(lines)
-
-
 def build_readme(data: dict) -> str:
     projects = data["projects"]
     stats = data["contrib"]
@@ -1546,10 +1499,7 @@ def build_readme(data: dict) -> str:
         f"la ventana el clima de {LOCATION_NAME}, la repisa sus lenguajes "
         f"y su gato robot duerme en el suelo."
     )
-    notebooks_md = learning_notebooks_md(LEARNING_NOTEBOOKS)
     return f"""{picture("pixel-room-light.svg", "pixel-room-dark.svg", room_alt, version)}
-
-{notebooks_md}
 
 {picture("about-light.svg", "about-dark.svg", "Sobre nikucode: electrónica, automatización, análisis de datos y arte experimental.", version)}
 
