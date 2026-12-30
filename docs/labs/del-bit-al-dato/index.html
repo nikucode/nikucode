@@ -75,7 +75,8 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="labhead"><div class="num">02</div><div><h2 id="h-conv">Conversiones entre bases</h2><p class="intro">Actividad para recorrer las conversiones de decimal a binario y de binario a decimal. Los ejemplos utilizan valores entre 0 y 255, representables con ocho bits. El procedimiento de divisiones sucesivas se encuentra disponible como explicación desplegable.</p></div></div>
 <div class="panel">
 <h3>Decimal → binario</h3>
-<div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22"></div></div>
+<div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22" aria-describedby="dec-hint dec-breakdown"></div></div>
+<p class="hint" id="dec-hint">El valor debe ser un número entero entre 0 y 255, ambos incluidos.</p>
 <div class="result-grid"><div class="result"><small>Binario en 8 bits</small><strong id="dec-bin">00010110</strong></div><div class="result"><small>Hexadecimal</small><strong id="dec-hex">0x16</strong></div></div>
 <div class="output" id="dec-breakdown" role="status" aria-live="polite">16 + 4 + 2 = 22. En binario: 00010110.</div>
 <details><summary>Desarrollo de las divisiones sucesivas por dos</summary><div id="division-steps"></div></details>
@@ -102,7 +103,8 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <section class="lab" id="almacenamiento" aria-labelledby="h-storage">
 <div class="labhead"><div class="num">04</div><div><h2 id="h-storage">Unidades de información</h2><p class="intro">Actividad para convertir entre bits, bytes y unidades de almacenamiento, y comparar prefijos decimales y binarios.</p></div></div>
 <div class="panel">
-<div class="controls"><div class="field"><label for="storage-value">Cantidad</label><input id="storage-value" type="number" min="0" step="any" value="4"></div><div class="field"><label for="storage-unit">Unidad</label><select id="storage-unit"><option value="kB">kB (1000 bytes)</option><option value="KiB" selected>KiB (1024 bytes)</option><option value="MB">MB (1 000 000 bytes)</option><option value="MiB">MiB (1 048 576 bytes)</option><option value="B">B (bytes)</option><option value="bit">bit</option></select></div></div>
+<div class="controls"><div class="field"><label for="storage-value">Cantidad</label><input id="storage-value" type="number" min="0" step="any" value="4" aria-describedby="storage-hint storage-explain"></div><div class="field"><label for="storage-unit">Unidad</label><select id="storage-unit"><option value="kB">kB (1000 bytes)</option><option value="KiB" selected>KiB (1024 bytes)</option><option value="MB">MB (1 000 000 bytes)</option><option value="MiB">MiB (1 048 576 bytes)</option><option value="B">B (bytes)</option><option value="bit">bit</option></select></div></div>
+<p class="hint" id="storage-hint">La cantidad puede ser cero o mayor. Las equivalencias se muestran en bytes y bits.</p>
 <div class="result-grid"><div class="result"><small>Equivalencia en bytes</small><strong id="storage-bytes">4096 B</strong></div><div class="result"><small>Equivalencia en bits</small><strong id="storage-bits">32768 bit</strong></div></div>
 <p class="status" id="storage-explain" role="status" aria-live="polite">4 KiB = 4096 bytes = 32768 bits.</p>
 </div>
@@ -158,8 +160,8 @@ $('bits-reset').addEventListener('click',()=>{['bit8','bit2','bit1'].forEach(id=
 $('bits-clear').addEventListener('click',()=>{['bit8','bit4','bit2','bit1'].forEach(id=>$(id).checked=false);updateBits();});
 function updateDecimal(){
  const raw=$('dec-input').value,n=Number(raw);
- if(raw===''||!Number.isInteger(n)||n<0||n>255){$('dec-bin').textContent='—';$('dec-hex').textContent='—';$('dec-breakdown').textContent='El campo admite enteros entre 0 y 255.';$('division-steps').textContent='';return;}
- const bin=n.toString(2).padStart(8,'0');$('dec-bin').textContent=bin;$('dec-hex').textContent='0x'+n.toString(16).toUpperCase().padStart(2,'0');
+ if(raw===''||!Number.isInteger(n)||n<0||n>255){$('dec-input').setAttribute('aria-invalid','true');$('dec-bin').textContent='—';$('dec-hex').textContent='—';$('dec-breakdown').textContent='El campo admite enteros entre 0 y 255.';$('division-steps').textContent='';return;}
+ $('dec-input').setAttribute('aria-invalid','false');const bin=n.toString(2).padStart(8,'0');$('dec-bin').textContent=bin;$('dec-hex').textContent='0x'+n.toString(16).toUpperCase().padStart(2,'0');
  const vals=[128,64,32,16,8,4,2,1],terms=vals.filter(v=>(n&v)!==0);$('dec-breakdown').textContent=(terms.length?terms.join(' + '):'0')+' = '+n+'.';
  let q=n,rows=[];do{const rem=q%2;rows.push(String(q)+' ÷ 2 = '+String(Math.floor(q/2))+', resto '+String(rem));q=Math.floor(q/2);}while(q>0);
  $('division-steps').innerHTML='<ol class="steps">'+rows.map(x=>'<li>'+x+'</li>').join('')+'</ol><p>La lectura de los restos desde abajo hacia arriba entrega: <strong>'+bin.replace(/^0+(?=\d)/,'')+'</strong>.</p>';
@@ -167,14 +169,49 @@ function updateDecimal(){
 $('dec-input').addEventListener('input',updateDecimal);
 function updateBinary(){
  const raw=$('bin-input').value.trim();
- if(!/^[01]{1,8}$/.test(raw)){$('bin-output').textContent='El patrón debe contener entre 1 y 8 bits y utilizar únicamente los símbolos 0 y 1.';$('bin-steps').textContent='';return;}
- const value=parseInt(raw,2),terms=[...raw].reverse().map((b,i)=>b==='1'?2**i:null).filter(v=>v!==null);
+ if(!/^[01]{1,8}$/.test(raw)){$('bin-input').setAttribute('aria-invalid','true');$('bin-output').textContent='El patrón debe contener entre 1 y 8 bits y utilizar únicamente los símbolos 0 y 1.';$('bin-steps').textContent='';return;}
+ $('bin-input').setAttribute('aria-invalid','false');const value=parseInt(raw,2),terms=[...raw].reverse().map((b,i)=>b==='1'?2**i:null).filter(v=>v!==null);
  $('bin-output').textContent=raw+'₂ = '+value+'₁₀';$('bin-steps').textContent=(terms.length?terms.join(' + '):'0')+' = '+value+'.';
 }
 $('bin-input').addEventListener('input',updateBinary);
 function updateSigned(){
  const width=Number($('width-select').value),pattern=$('pattern-input').value.trim();
- if(!new RegExp('^[01]{'+width+'}$').test(pattern)){$('unsigned-out').textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
+ if(!new RegExp('^[01]{'+width+'}.textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
+ $('pattern-input').setAttribute('aria-invalid','false');const unsigned=parseInt(pattern,2),signed=pattern[0]==='1'?unsigned-2**width:unsigned;
+ $('unsigned-out').textContent=String(unsigned);$('signed-out').textContent=String(signed);
+ const maxUnsigned=2**width-1,minSigned=-(2**(width-1)),maxSigned=2**(width-1)-1;
+ $('signed-explain').textContent=pattern[0]==='1'?'El bit más significativo es 1. En complemento a dos: '+unsigned+' − '+(2**width)+' = '+signed+'.':'El bit más significativo es 0. En este patrón, el valor con signo coincide con el valor sin signo: '+signed+'.';
+ $('signed-range').textContent='Con '+width+' bits: sin signo, 0 a '+maxUnsigned+'; complemento a dos, '+minSigned+' a '+maxSigned+'.';
+}
+$('width-select').addEventListener('change',()=>{const w=Number($('width-select').value),current=$('pattern-input').value.trim();let adjusted,note;if(/^[01]+$/.test(current)){if(current.length>w){adjusted=current.slice(-w);note='El patrón anterior tenía '+current.length+' bits. Se conservaron los '+w+' bits de la derecha: '+current+' → '+adjusted+'.';}else if(current.length<w){adjusted=current.padStart(w,'0');note='Se añadieron '+(w-current.length)+' ceros a la izquierda para completar '+w+' bits: '+current+' → '+adjusted+'.';}else{adjusted=current;note='El ancho no cambió; el patrón se conserva.';}}else{adjusted='0'.repeat(w);note='Se inicializó un patrón de '+w+' ceros.';} $('pattern-input').value=adjusted;$('width-note').textContent=note;updateSigned();});
+$('pattern-input').addEventListener('input',updateSigned);
+const byteFactors={B:1,kB:1000,KiB:1024,MB:1000000,MiB:1048576,bit:1/8};
+function updateStorage(){
+ const raw=$('storage-value').value,value=Number(raw),unit=$('storage-unit').value;
+ if(raw===''||!Number.isFinite(value)||value<0){$('storage-value').setAttribute('aria-invalid','true');$('storage-bytes').textContent='—';$('storage-bits').textContent='—';$('storage-explain').textContent='El valor debe ser un número igual o mayor que cero.';return;}
+ const bytes=value*byteFactors[unit],bits=bytes*8;if(!Number.isFinite(bytes)||!Number.isFinite(bits)){$('storage-value').setAttribute('aria-invalid','true');$('storage-bytes').textContent='—';$('storage-bits').textContent='—';$('storage-explain').textContent='La cantidad es demasiado grande para calcular la equivalencia.';return;}$('storage-value').setAttribute('aria-invalid','false');
+ $('storage-bytes').textContent=fmt(bytes)+' B';$('storage-bits').textContent=fmt(bits)+' bit';$('storage-explain').textContent=fmt(value)+' '+unit+' = '+fmt(bytes)+' bytes = '+fmt(bits)+' bits.';
+}
+$('storage-value').addEventListener('input',updateStorage);$('storage-unit').addEventListener('change',updateStorage);
+function updateAdc(){
+ const raw=$('adc-hex').value.trim().replace(/^0x/i,''),width=Number($('adc-width').value);
+ if(!/^[0-9a-fA-F]{1,4}$/.test(raw)){$('adc-hex').setAttribute('aria-invalid','true');$('adc-binary').textContent='—';$('adc-decimal').textContent='—';$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código debe contener entre 1 y 4 dígitos hexadecimales.';return;}
+ const value=parseInt(raw,16),max=2**width-1;
+ if(value>max){$('adc-hex').setAttribute('aria-invalid','true');$('adc-binary').textContent='—';$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El valor '+value+' supera el máximo '+max+' para un campo de '+width+' bits.';return;}
+ $('adc-hex').setAttribute('aria-invalid','false');const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/\B(?=(?:\d{4})+(?!\d))/g,' ').trim();
+ $('adc-binary').textContent=grouped;$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código representa el entero sin signo '+value+', si el campo está definido como '+width+' bits sin signo.';
+}
+$('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener('change',updateAdc);
+const metaIds=['meta-width','meta-sign','meta-range','meta-cal','meta-pack'];
+function updateMeta(){
+ const checked=metaIds.filter(id=>$(id).checked).length,names={'meta-width':'ancho','meta-sign':'signo','meta-range':'rango y referencia','meta-cal':'escala y calibración','meta-pack':'orden y empaquetado'},missing=metaIds.filter(id=>!$(id).checked).map(id=>names[id]);
+ $('meta-output').textContent=missing.length?'Aspectos seleccionados: '+checked+' de 5 aspectos. Aspectos pendientes: '+missing.join(', ')+'. La lista es orientativa; los valores y convenciones deben contrastarse con la documentación del dispositivo.':'Los cinco aspectos están seleccionados. La lista es orientativa: los valores y convenciones todavía deben contrastarse con el manual del digitalizador y del sistema.';
+}
+metaIds.forEach(id=>$(id).addEventListener('change',updateMeta));
+updateBits();updateDecimal();updateBinary();updateSigned();updateStorage();updateAdc();updateMeta();
+</script>
+</body>
+</html>).test(pattern)){$('pattern-input').setAttribute('aria-invalid','true');$('unsigned-out').textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
  const unsigned=parseInt(pattern,2),signed=pattern[0]==='1'?unsigned-2**width:unsigned;
  $('unsigned-out').textContent=String(unsigned);$('signed-out').textContent=String(signed);
  const maxUnsigned=2**width-1,minSigned=-(2**(width-1)),maxSigned=2**(width-1)-1;
