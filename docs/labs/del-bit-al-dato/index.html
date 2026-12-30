@@ -69,7 +69,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <p class="status" id="bits-explain" aria-live="polite">8 + 2 + 1 = 11.</p>
 <div class="btnrow"><button type="button" id="bits-reset">Volver al ejemplo inicial</button><button type="button" id="bits-clear">Desactivar todos los bits</button></div>
 </div>
-<details><summary>¿Por qué cada posición tiene un peso?</summary><p>En un patrón binario, las posiciones de derecha a izquierda valen potencias de dos. Para cuatro bits: 2³ = 8, 2² = 4, 2¹ = 2 y 2⁰ = 1. Sumamos los pesos cuyas casillas están activadas.</p></details>
+<details><summary>¿Por qué cada posición tiene un peso?</summary><p>En un patrón binario, las posiciones de derecha a izquierda tienen pesos que son potencias de dos. En cuatro bits, los pesos son 8, 4, 2 y 1. El valor decimal se obtiene sumando los pesos de las posiciones que contienen un 1.</p></details>
 </section>
 <section class="lab" id="conversiones" aria-labelledby="h-conv">
 <div class="labhead"><div class="num">02</div><div><h2 id="h-conv">Conversiones entre bases</h2><p class="intro">Actividad para recorrer las conversiones de decimal a binario y de binario a decimal. Los ejemplos utilizan valores entre 0 y 255, representables con ocho bits. El procedimiento de divisiones sucesivas se encuentra disponible como explicación desplegable.</p></div></div>
@@ -91,7 +91,8 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="labhead"><div class="num">03</div><div><h2 id="h-signo">Ancho de palabra y signo</h2><p class="intro">Actividad para cambiar el ancho del patrón y comparar su interpretación como entero sin signo y en complemento a dos.</p></div></div>
 <div class="panel">
 <div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off"></div></div>
-<p class="hint">El patrón utiliza el ancho seleccionado. Los distintos patrones permiten comparar las dos interpretaciones.</p>
+<p class="hint">El patrón debe tener el ancho seleccionado. Al reducirlo, la interfaz conserva los bits de la derecha; los bits de mayor peso que quedan fuera se descartan. Al ampliarlo, se agregan ceros a la izquierda. El mensaje de resultado indica qué cambio se realizó.</p>
+<p class="hint" id="width-note" aria-live="polite">El ejemplo inicial utiliza ocho bits.</p>
 <div class="result-grid"><div class="result"><small>Sin signo</small><strong id="unsigned-out">251</strong></div><div class="result"><small>Complemento a dos</small><strong id="signed-out">−5</strong></div></div>
 <div class="output" id="signed-explain" aria-live="polite">Como el bit más significativo es 1, en complemento a dos interpretamos el valor como 251 − 256 = −5.</div>
 <p class="hint" id="signed-range">Con 8 bits: sin signo, 0 a 255; complemento a dos, −128 a 127.</p>
@@ -175,7 +176,7 @@ function updateSigned(){
  $('signed-explain').textContent=pattern[0]==='1'?'El bit más significativo es 1. En complemento a dos: '+unsigned+' − '+(2**width)+' = '+signed+'.':'El bit más significativo es 0. En este patrón, el valor con signo coincide con el valor sin signo: '+signed+'.';
  $('signed-range').textContent='Con '+width+' bits: sin signo, 0 a '+maxUnsigned+'; complemento a dos, '+minSigned+' a '+maxSigned+'.';
 }
-$('width-select').addEventListener('change',()=>{const w=Number($('width-select').value),current=$('pattern-input').value.trim(),numeric=/^[01]+$/.test(current)?parseInt(current,2):0,adjusted=numeric%(2**w);$('pattern-input').value=adjusted.toString(2).padStart(w,'0');updateSigned();});
+$('width-select').addEventListener('change',()=>{const w=Number($('width-select').value),current=$('pattern-input').value.trim();let adjusted,note;if(/^[01]+$/.test(current)){if(current.length>w){adjusted=current.slice(-w);note='El patrón anterior tenía '+current.length+' bits. Se conservaron los '+w+' bits de la derecha: '+current+' → '+adjusted+'.';}else if(current.length<w){adjusted=current.padStart(w,'0');note='Se añadieron '+(w-current.length)+' ceros a la izquierda para completar '+w+' bits: '+current+' → '+adjusted+'.';}else{adjusted=current;note='El ancho no cambió; el patrón se conserva.';}}else{adjusted='0'.repeat(w);note='Se inicializó un patrón de '+w+' ceros.';} $('pattern-input').value=adjusted;$('width-note').textContent=note;updateSigned();});
 $('pattern-input').addEventListener('input',updateSigned);
 const byteFactors={B:1,kB:1000,KiB:1024,MB:1000000,MiB:1048576,bit:1/8};
 function updateStorage(){
