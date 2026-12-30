@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Laboratorios interactivos personales para aprender representación digital, sistemas binarios, hexadecimal, complemento a dos y códigos de adquisición.">
+<title>Del bit al dato — Laboratorios personales</title>
+<style>
+:root{color-scheme:light;--ink:#292634;--muted:#635e6e;--lav:#eae3f3;--lavline:#b8a6cd;--sky:#dfeaf5;--skyline:#a7bed4;--mint:#ddefe5;--mintline:#a4c5b2;--line:#c9c2d0;--focus:#315b87}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#244e78;text-decoration-thickness:.08em;text-underline-offset:.17em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+header,main,footer{width:min(100% - 2rem,920px);margin-inline:auto}header{padding:2.2rem 0 1.2rem}
+.kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1,h2,h3{line-height:1.22}h1{font-size:clamp(2rem,5vw,3.1rem);margin:.4rem 0}h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 .5rem}h3{font-size:1.1rem;margin:0 0 .5rem}
+p{max-width:72ch}.lead{font-size:1.1rem;max-width:72ch}.hero{background:var(--lav);border:1px solid var(--lavline);border-radius:1.2rem;padding:clamp(1.2rem,4vw,2rem)}
+.nav{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0}.nav a{display:inline-block;padding:.45rem .75rem;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-size:.92rem}
+.note{background:var(--sky);border-left:4px solid var(--skyline);padding:.8rem 1rem;border-radius:.45rem}
+section.lab{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.5rem);margin:1.4rem 0;scroll-margin-top:1rem}
+.labhead{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:.9rem}.num{flex:0 0 2.4rem;height:2.4rem;border-radius:.7rem;background:var(--mint);display:grid;place-items:center;font-weight:800;color:#315b49}.intro{color:var(--muted);margin-top:0}
+.panel{background:#faf9fc;border:1px solid #ded8e4;border-radius:.75rem;padding:1rem;margin:1rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end}.field{display:flex;flex-direction:column;gap:.28rem;min-width:min(100%,180px);flex:1}
+label{font-weight:650}input,select,button{font:inherit;color:var(--ink)}
+input[type=number],input[type=text],select{width:100%;min-height:2.7rem;padding:.45rem .6rem;background:white;border:1px solid #91899b;border-radius:.45rem}
+input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:#386e69}
+button{border:1px solid #8a8295;background:var(--lav);border-radius:.5rem;padding:.55rem .85rem;cursor:pointer;font-weight:650}button:hover{background:#ded3ec}
+.btnrow{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.8rem}.output{background:var(--mint);border:1px solid var(--mintline);border-radius:.65rem;padding:.85rem 1rem;margin:.8rem 0}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin:.8rem 0}.result{background:white;border:1px solid #d8d2df;border-radius:.6rem;padding:.7rem;min-width:0}.result small{display:block;color:var(--muted)}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.4rem;margin:.8rem 0}.bits.bits-four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:32rem}
+.bitcell{background:var(--sky);border:1px solid var(--skyline);border-radius:.55rem;padding:.4rem .15rem;text-align:center}.bitcell label{display:flex;align-items:center;justify-content:center;gap:.15rem;flex-direction:column;font-size:.82rem}.bitcell strong{font-size:1.25rem}.bitcell small{color:var(--muted)}
+.weight-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;text-align:center;color:var(--muted);font-size:.82rem;max-width:32rem}
+table{width:100%;border-collapse:collapse;margin:.7rem 0;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid #ddd7e2}th{background:var(--sky)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1eef4;border-radius:.25rem;padding:.08rem .25rem;overflow-wrap:anywhere}
+.steps{padding-left:1.35rem}.steps li{margin:.45rem 0}.hint{color:var(--muted);font-size:.93rem}
+details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{cursor:pointer;font-weight:700}
+.checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.45rem;margin:.8rem 0}.check{display:flex;align-items:flex-start;gap:.5rem;background:#fff;border:1px solid #d8d2df;border-radius:.5rem;padding:.55rem}.check label{font-weight:500}
+.status{min-height:1.7rem;color:#315b49;font-weight:650}footer{padding:1.2rem 0 3rem;color:var(--muted);font-size:.92rem}.skip{position:absolute;left:-9999px;top:auto}.skip:focus{left:1rem;top:1rem;background:white;padding:.7rem;z-index:10}
+@media(max-width:560px){body{font-size:15.5px}.bits{gap:.2rem}.bitcell{padding:.35rem 0}.bitcell label{font-size:.72rem}.bitcell strong{font-size:1.05rem}.weight-grid{font-size:.69rem}header{padding-top:1.1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{scroll-behavior:auto;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header>
+<p class="kicker">Cuaderno personal I · Preparación SAPHIR</p>
+<div class="hero">
+<h1>Del bit al dato</h1>
+<p class="lead">Laboratorios interactivos para explorar cómo se representa, interpreta y organiza la información digital.</p>
+<p>Estas actividades acompañan el cuaderno de estudio. Puedes probar, equivocarte, cambiar los valores y volver a empezar. No necesitas una FPGA física ni instalar programas.</p>
+</div>
+<nav class="nav" aria-label="Índice de laboratorios">
+<a href="#bits">01 · Bits</a><a href="#conversiones">02 · Bases</a><a href="#ancho-signo">03 · Ancho y signo</a><a href="#almacenamiento">04 · Unidades</a><a href="#codigo-adquisicion">05 · DAQ</a>
+</nav>
+<p class="note"><strong>Una idea importante:</strong> un patrón de bits no trae su significado escrito. Para interpretarlo necesitamos conocer su ancho, su formato y el contexto en el que se utiliza.</p>
+</header>
+<main id="contenido">
+<section class="lab" id="bits" aria-labelledby="h-bits">
+<div class="labhead"><div class="num">01</div><div><h2 id="h-bits">Explora bits y patrones</h2><p class="intro">Activa o desactiva cada bit. Observa cómo cambia el valor del patrón de cuatro bits.</p></div></div>
+<p>Un bit puede tomar dos valores: 0 o 1. Con cuatro bits hay 16 combinaciones posibles. Cada posición tiene un peso distinto: 8, 4, 2 y 1.</p>
+<div class="panel">
+<div class="weight-grid" aria-hidden="true"><span>8</span><span>4</span><span>2</span><span>1</span></div>
+<div class="bits bits-four" role="group" aria-label="Interruptores de los cuatro bits">
+<div class="bitcell"><label for="bit8"><small>peso 8</small><input type="checkbox" id="bit8" checked><strong id="v8">1</strong></label></div>
+<div class="bitcell"><label for="bit4"><small>peso 4</small><input type="checkbox" id="bit4"><strong id="v4">0</strong></label></div>
+<div class="bitcell"><label for="bit2"><small>peso 2</small><input type="checkbox" id="bit2" checked><strong id="v2">1</strong></label></div>
+<div class="bitcell"><label for="bit1"><small>peso 1</small><input type="checkbox" id="bit1" checked><strong id="v1">1</strong></label></div>
+</div>
+<div class="result-grid"><div class="result"><small>Patrón binario</small><strong id="bits-pattern">1011</strong></div><div class="result"><small>Valor decimal</small><strong id="bits-decimal">11</strong></div><div class="result"><small>Valor hexadecimal</small><strong id="bits-hex">0xB</strong></div></div>
+<p class="status" id="bits-explain" aria-live="polite">8 + 2 + 1 = 11.</p>
+<div class="btnrow"><button type="button" id="bits-reset">Restablecer ejemplo</button><button type="button" id="bits-clear">Apagar todos</button></div>
+</div>
+<details><summary>¿Por qué cada posición tiene un peso?</summary><p>En un patrón binario, las posiciones de derecha a izquierda valen potencias de dos. Para cuatro bits: 2³ = 8, 2² = 4, 2¹ = 2 y 2⁰ = 1. Sumamos los pesos cuyas casillas están activadas.</p></details>
+</section>
+<section class="lab" id="conversiones" aria-labelledby="h-conv">
+<div class="labhead"><div class="num">02</div><div><h2 id="h-conv">Convierte entre bases</h2><p class="intro">Prueba el camino de decimal a binario y el camino inverso. El ejemplo trabaja con valores entre 0 y 255 para usar ocho bits.</p></div></div>
+<div class="panel">
+<h3>Decimal → binario</h3>
+<div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22"></div></div>
+<div class="result-grid"><div class="result"><small>Binario en 8 bits</small><strong id="dec-bin">00010110</strong></div><div class="result"><small>Hexadecimal</small><strong id="dec-hex">0x16</strong></div></div>
+<div class="output" id="dec-breakdown" aria-live="polite">16 + 4 + 2 = 22. En binario: 00010110.</div>
+<details><summary>Ver las divisiones sucesivas por dos</summary><div id="division-steps"></div></details>
+</div>
+<div class="panel">
+<h3>Binario → decimal</h3>
+<div class="controls"><div class="field"><label for="bin-input">Patrón binario (hasta 8 bits)</label><input id="bin-input" type="text" inputmode="numeric" pattern="[01]{1,8}" maxlength="8" value="10110" autocomplete="off"></div></div>
+<div class="output" id="bin-output" aria-live="polite">10110₂ = 22₁₀</div>
+<p class="hint" id="bin-steps">16 + 4 + 2 = 22.</p>
+</div>
+</section>
+<section class="lab" id="ancho-signo" aria-labelledby="h-signo">
+<div class="labhead"><div class="num">03</div><div><h2 id="h-signo">Ancho de palabra y signo</h2><p class="intro">El mismo patrón puede representar valores distintos. Cambia el ancho y observa cómo se interpreta como entero sin signo o en complemento a dos.</p></div></div>
+<div class="panel">
+<div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off"></div></div>
+<p class="hint">Escribe exactamente la cantidad de bits indicada. Puedes cambiar el ejemplo para explorar otros patrones.</p>
+<div class="result-grid"><div class="result"><small>Sin signo</small><strong id="unsigned-out">251</strong></div><div class="result"><small>Complemento a dos</small><strong id="signed-out">−5</strong></div></div>
+<div class="output" id="signed-explain" aria-live="polite">Como el bit más significativo es 1, en complemento a dos interpretamos el valor como 251 − 256 = −5.</div>
+<p class="hint" id="signed-range">Con 8 bits: sin signo, 0 a 255; complemento a dos, −128 a 127.</p>
+</div>
+<details><summary>¿Cómo se obtiene un número negativo?</summary><ol class="steps"><li>Escribe el valor positivo con el ancho elegido.</li><li>Invierte cada bit (0 pasa a 1 y 1 pasa a 0).</li><li>Suma uno al resultado.</li></ol><p>Esta actividad utiliza complemento a dos, una representación habitual para enteros con signo en sistemas digitales.</p></details>
+</section>
+<section class="lab" id="almacenamiento" aria-labelledby="h-storage">
+<div class="labhead"><div class="num">04</div><div><h2 id="h-storage">¿Cuánto dato estamos guardando?</h2><p class="intro">Convierte entre bits, bytes y unidades de almacenamiento. Compara los prefijos decimales con los binarios.</p></div></div>
+<div class="panel">
+<div class="controls"><div class="field"><label for="storage-value">Cantidad</label><input id="storage-value" type="number" min="0" step="any" value="4"></div><div class="field"><label for="storage-unit">Unidad</label><select id="storage-unit"><option value="kB">kB (1000 bytes)</option><option value="KiB" selected>KiB (1024 bytes)</option><option value="MB">MB (1 000 000 bytes)</option><option value="MiB">MiB (1 048 576 bytes)</option><option value="B">B (bytes)</option><option value="bit">bit</option></select></div></div>
+<div class="result-grid"><div class="result"><small>Equivalencia en bytes</small><strong id="storage-bytes">4096 B</strong></div><div class="result"><small>Equivalencia en bits</small><strong id="storage-bits">32768 bit</strong></div></div>
+<p class="status" id="storage-explain" aria-live="polite">4 KiB = 4096 bytes = 32768 bits.</p>
+</div>
+<details><summary>¿Por qué kB y KiB no son iguales?</summary><p>kB usa el prefijo decimal kilo: 1 kB = 1000 bytes. KiB usa el prefijo binario kibi: 1 KiB = 1024 bytes. NIST recomienda mantener esta distinción.</p></details>
+</section>
+<section class="lab" id="codigo-adquisicion" aria-labelledby="h-adc">
+<div class="labhead"><div class="num">05</div><div><h2 id="h-adc">Leer un código de adquisición</h2><p class="intro">Un código digital es un número bajo un formato acordado. Vamos a convertirlo sin asumir que conocemos todavía su significado físico.</p></div></div>
+<div class="panel">
+<div class="controls"><div class="field"><label for="adc-hex">Código hexadecimal</label><input id="adc-hex" type="text" value="03F" maxlength="4" autocomplete="off" spellcheck="false"></div><div class="field"><label for="adc-width">Ancho del campo</label><select id="adc-width"><option value="8">8 bits</option><option value="10">10 bits</option><option value="12" selected>12 bits</option><option value="14">14 bits</option><option value="16">16 bits</option></select></div></div>
+<div class="result-grid"><div class="result"><small>Patrón binario</small><strong id="adc-binary">0000 0011 1111</strong></div><div class="result"><small>Valor decimal</small><strong id="adc-decimal">63</strong></div><div class="result"><small>Patrones posibles</small><strong id="adc-count">4096</strong></div></div>
+<p class="status" id="adc-status" aria-live="polite">El código representa el entero sin signo 63, si el campo está definido como 12 bits sin signo.</p>
+</div>
+<div class="panel">
+<h3>¿Qué necesitaría saber antes de convertirlo a una magnitud física?</h3>
+<div class="checklist">
+<div class="check"><input type="checkbox" id="meta-width"><label for="meta-width">Ancho del campo</label></div>
+<div class="check"><input type="checkbox" id="meta-sign"><label for="meta-sign">Formato con o sin signo</label></div>
+<div class="check"><input type="checkbox" id="meta-range"><label for="meta-range">Rango y referencia de entrada</label></div>
+<div class="check"><input type="checkbox" id="meta-cal"><label for="meta-cal">Escala y calibración</label></div>
+<div class="check"><input type="checkbox" id="meta-pack"><label for="meta-pack">Orden y empaquetado de los datos</label></div>
+</div>
+<p class="output" id="meta-output" aria-live="polite">Todavía faltan datos de configuración. El código 63 no puede interpretarse directamente como volts o milivolts.</p>
+</div>
+<details><summary>¿Por qué no mostramos directamente un voltaje?</summary><p>Porque el mismo número digital puede corresponder a tensiones diferentes según el ADC, el rango de entrada, la referencia, la codificación, la calibración y el formato del registro. Este laboratorio enseña a reconocer qué sabemos y qué información falta; no simula un ADC específico.</p></details>
+</section>
+</main>
+<footer>
+<p><strong>Para seguir estudiando</strong></p>
+<ul><li><a href="https://openstax.org/books/introduction-computer-science/pages/5-3-machine-level-information-representation">OpenStax · Machine-Level Information Representation</a></li><li><a href="https://introcs.cs.princeton.edu/java/61data/">Princeton · Representing Information</a></li><li><a href="https://physics.nist.gov/cuu/Units/binary.html">NIST · Binary prefixes</a></li><li><a href="https://csrc.nist.gov/glossary/term/Byte">NIST · Byte</a></li><li><a href="https://cs61.seas.harvard.edu/site/2026/Datarep/">Harvard CS61 · Data representation</a></li></ul>
+<p>Material personal de estudio. Las actividades usan ejemplos didácticos y no representan la configuración real de CDAQ o de los equipos SAPHIR.</p>
+<p><a href="#contenido">Volver al comienzo</a></p>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = value => new Intl.NumberFormat('es-CL',{maximumFractionDigits:6}).format(value);
+const weights = [8,4,2,1];
+function updateBits(){
+ const bits=['bit8','bit4','bit2','bit1'].map(id=>$(id).checked?'1':'0');
+ ['v8','v4','v2','v1'].forEach((id,i)=>$(id).textContent=bits[i]);
+ const pattern=bits.join(''),value=parseInt(pattern,2);
+ $('bits-pattern').textContent=pattern;$('bits-decimal').textContent=String(value);$('bits-hex').textContent='0x'+value.toString(16).toUpperCase();
+ const terms=bits.map((b,i)=>b==='1'?weights[i]:null).filter(x=>x!==null);
+ $('bits-explain').textContent=terms.length?terms.join(' + ')+' = '+value+'.':'Todos los bits están apagados: 0 = 0.';
+}
+['bit8','bit4','bit2','bit1'].forEach(id=>$(id).addEventListener('change',updateBits));
+$('bits-reset').addEventListener('click',()=>{['bit8','bit2','bit1'].forEach(id=>$(id).checked=true);$('bit4').checked=false;updateBits();});
+$('bits-clear').addEventListener('click',()=>{['bit8','bit4','bit2','bit1'].forEach(id=>$(id).checked=false);updateBits();});
+function updateDecimal(){
+ const raw=$('dec-input').value,n=Number(raw);
+ if(raw===''||!Number.isInteger(n)||n<0||n>255){$('dec-bin').textContent='—';$('dec-hex').textContent='—';$('dec-breakdown').textContent='Ingresa un entero entre 0 y 255.';$('division-steps').textContent='';return;}
+ const bin=n.toString(2).padStart(8,'0');$('dec-bin').textContent=bin;$('dec-hex').textContent='0x'+n.toString(16).toUpperCase().padStart(2,'0');
+ const vals=[128,64,32,16,8,4,2,1],terms=vals.filter(v=>(n&v)!==0);$('dec-breakdown').textContent=(terms.length?terms.join(' + '):'0')+' = '+n+'.';
+ let q=n,rows=[];do{const rem=q%2;rows.push(String(q)+' ÷ 2 = '+String(Math.floor(q/2))+', resto '+String(rem));q=Math.floor(q/2);}while(q>0);
+ $('division-steps').innerHTML='<ol class="steps">'+rows.map(x=>'<li>'+x+'</li>').join('')+'</ol><p>Lee los restos desde abajo hacia arriba: <strong>'+bin.replace(/^0+(?=\d)/,'')+'</strong>.</p>';
+}
+$('dec-input').addEventListener('input',updateDecimal);
+function updateBinary(){
+ const raw=$('bin-input').value.trim();
+ if(!/^[01]{1,8}$/.test(raw)){$('bin-output').textContent='Escribe entre 1 y 8 bits, usando solo 0 y 1.';$('bin-steps').textContent='';return;}
+ const value=parseInt(raw,2),terms=[...raw].reverse().map((b,i)=>b==='1'?2**i:null).filter(v=>v!==null);
+ $('bin-output').textContent=raw+'₂ = '+value+'₁₀';$('bin-steps').textContent=(terms.length?terms.join(' + '):'0')+' = '+value+'.';
+}
+$('bin-input').addEventListener('input',updateBinary);
+function updateSigned(){
+ const width=Number($('width-select').value),pattern=$('pattern-input').value.trim();
+ if(!new RegExp('^[01]{'+width+'}$').test(pattern)){$('unsigned-out').textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='Escribe exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
+ const unsigned=parseInt(pattern,2),signed=pattern[0]==='1'?unsigned-2**width:unsigned;
+ $('unsigned-out').textContent=String(unsigned);$('signed-out').textContent=String(signed);
+ const maxUnsigned=2**width-1,minSigned=-(2**(width-1)),maxSigned=2**(width-1)-1;
+ $('signed-explain').textContent=pattern[0]==='1'?'El bit más significativo es 1. En complemento a dos: '+unsigned+' − '+(2**width)+' = '+signed+'.':'El bit más significativo es 0. En este patrón, el valor con signo coincide con el valor sin signo: '+signed+'.';
+ $('signed-range').textContent='Con '+width+' bits: sin signo, 0 a '+maxUnsigned+'; complemento a dos, '+minSigned+' a '+maxSigned+'.';
+}
+$('width-select').addEventListener('change',()=>{const w=Number($('width-select').value),current=$('pattern-input').value.trim(),numeric=/^[01]+$/.test(current)?parseInt(current,2):0,adjusted=numeric%(2**w);$('pattern-input').value=adjusted.toString(2).padStart(w,'0');updateSigned();});
+$('pattern-input').addEventListener('input',updateSigned);
+const byteFactors={B:1,kB:1000,KiB:1024,MB:1000000,MiB:1048576,bit:1/8};
+function updateStorage(){
+ const raw=$('storage-value').value,value=Number(raw),unit=$('storage-unit').value;
+ if(raw===''||!Number.isFinite(value)||value<0){$('storage-bytes').textContent='—';$('storage-bits').textContent='—';$('storage-explain').textContent='Ingresa una cantidad igual o mayor que cero.';return;}
+ const bytes=value*byteFactors[unit],bits=bytes*8;
+ $('storage-bytes').textContent=fmt(bytes)+' B';$('storage-bits').textContent=fmt(bits)+' bit';$('storage-explain').textContent=fmt(value)+' '+unit+' = '+fmt(bytes)+' bytes = '+fmt(bits)+' bits.';
+}
+$('storage-value').addEventListener('input',updateStorage);$('storage-unit').addEventListener('change',updateStorage);
+function updateAdc(){
+ const raw=$('adc-hex').value.trim().replace(/^0x/i,''),width=Number($('adc-width').value);
+ if(!/^[0-9a-fA-F]{1,4}$/.test(raw)){$('adc-binary').textContent='—';$('adc-decimal').textContent='—';$('adc-count').textContent=String(2**width);$('adc-status').textContent='Escribe entre 1 y 4 dígitos hexadecimales.';return;}
+ const value=parseInt(raw,16),max=2**width-1;
+ if(value>max){$('adc-binary').textContent='—';$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El valor '+value+' supera el máximo '+max+' para un campo de '+width+' bits.';return;}
+ const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/(.{4})/g,'$1 ').trim();
+ $('adc-binary').textContent=grouped;$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código representa el entero sin signo '+value+', si el campo está definido como '+width+' bits sin signo.';
+}
+$('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener('change',updateAdc);
+const metaIds=['meta-width','meta-sign','meta-range','meta-cal','meta-pack'];
+function updateMeta(){
+ const checked=metaIds.filter(id=>$(id).checked).length,names={'meta-width':'ancho','meta-sign':'signo','meta-range':'rango y referencia','meta-cal':'escala y calibración','meta-pack':'orden y empaquetado'},missing=metaIds.filter(id=>!$(id).checked).map(id=>names[id]);
+ $('meta-output').textContent=missing.length?'Marcaste '+checked+' de 5 aspectos. Aún falta considerar: '+missing.join(', ')+'. Incluso con todos, hay que consultar la documentación del dispositivo.':'Marcaste los cinco aspectos. Esto es una lista orientativa: todavía debes contrastar los valores y convenciones con el manual del digitalizador y del sistema.';
+}
+metaIds.forEach(id=>$(id).addEventListener('change',updateMeta));
+updateBits();updateDecimal();updateBinary();updateSigned();updateStorage();updateAdc();updateMeta();
+</script>
+</body>
+</html>
