@@ -9,7 +9,8 @@
 :root{color-scheme:light;--ink:#292634;--muted:#635e6e;--lav:#eae3f3;--lavline:#b8a6cd;--sky:#dfeaf5;--skyline:#a7bed4;--mint:#ddefe5;--mintline:#a4c5b2;--line:#c9c2d0;--focus:#315b87}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:#244e78;text-decoration-thickness:.08em;text-underline-offset:.17em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}\ninput[aria-invalid="true"]{border-color:#9b343b;box-shadow:0 0 0 2px #9b343b}
+a{color:#244e78;text-decoration-thickness:.08em;text-underline-offset:.17em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+input[aria-invalid="true"]{border-color:#9b343b;box-shadow:0 0 0 2px #9b343b}
 header,main,footer{width:min(100% - 2rem,920px);margin-inline:auto}header{padding:2.2rem 0 1.2rem}
 .kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 h1,h2,h3{line-height:1.22}h1{font-size:clamp(2rem,5vw,3.1rem);margin:.4rem 0}h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 .5rem}h3{font-size:1.1rem;margin:0 0 .5rem}
@@ -199,41 +200,6 @@ function updateAdc(){
  const value=parseInt(raw,16),max=2**width-1;
  if(value>max){$('adc-hex').setAttribute('aria-invalid','true');$('adc-binary').textContent='—';$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El valor '+value+' supera el máximo '+max+' para un campo de '+width+' bits.';return;}
  $('adc-hex').setAttribute('aria-invalid','false');const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/\B(?=(?:\d{4})+(?!\d))/g,' ').trim();
- $('adc-binary').textContent=grouped;$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código representa el entero sin signo '+value+', si el campo está definido como '+width+' bits sin signo.';
-}
-$('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener('change',updateAdc);
-const metaIds=['meta-width','meta-sign','meta-range','meta-cal','meta-pack'];
-function updateMeta(){
- const checked=metaIds.filter(id=>$(id).checked).length,names={'meta-width':'ancho','meta-sign':'signo','meta-range':'rango y referencia','meta-cal':'escala y calibración','meta-pack':'orden y empaquetado'},missing=metaIds.filter(id=>!$(id).checked).map(id=>names[id]);
- $('meta-output').textContent=missing.length?'Aspectos seleccionados: '+checked+' de 5 aspectos. Aspectos pendientes: '+missing.join(', ')+'. La lista es orientativa; los valores y convenciones deben contrastarse con la documentación del dispositivo.':'Los cinco aspectos están seleccionados. La lista es orientativa: los valores y convenciones todavía deben contrastarse con el manual del digitalizador y del sistema.';
-}
-metaIds.forEach(id=>$(id).addEventListener('change',updateMeta));
-updateBits();updateDecimal();updateBinary();updateSigned();updateStorage();updateAdc();updateMeta();
-</script>
-</body>
-</html>).test(pattern)){$('pattern-input').setAttribute('aria-invalid','true');$('unsigned-out').textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
- const unsigned=parseInt(pattern,2),signed=pattern[0]==='1'?unsigned-2**width:unsigned;
- $('unsigned-out').textContent=String(unsigned);$('signed-out').textContent=String(signed);
- const maxUnsigned=2**width-1,minSigned=-(2**(width-1)),maxSigned=2**(width-1)-1;
- $('signed-explain').textContent=pattern[0]==='1'?'El bit más significativo es 1. En complemento a dos: '+unsigned+' − '+(2**width)+' = '+signed+'.':'El bit más significativo es 0. En este patrón, el valor con signo coincide con el valor sin signo: '+signed+'.';
- $('signed-range').textContent='Con '+width+' bits: sin signo, 0 a '+maxUnsigned+'; complemento a dos, '+minSigned+' a '+maxSigned+'.';
-}
-$('width-select').addEventListener('change',()=>{const w=Number($('width-select').value),current=$('pattern-input').value.trim();let adjusted,note;if(/^[01]+$/.test(current)){if(current.length>w){adjusted=current.slice(-w);note='El patrón anterior tenía '+current.length+' bits. Se conservaron los '+w+' bits de la derecha: '+current+' → '+adjusted+'.';}else if(current.length<w){adjusted=current.padStart(w,'0');note='Se añadieron '+(w-current.length)+' ceros a la izquierda para completar '+w+' bits: '+current+' → '+adjusted+'.';}else{adjusted=current;note='El ancho no cambió; el patrón se conserva.';}}else{adjusted='0'.repeat(w);note='Se inicializó un patrón de '+w+' ceros.';} $('pattern-input').value=adjusted;$('width-note').textContent=note;updateSigned();});
-$('pattern-input').addEventListener('input',updateSigned);
-const byteFactors={B:1,kB:1000,KiB:1024,MB:1000000,MiB:1048576,bit:1/8};
-function updateStorage(){
- const raw=$('storage-value').value,value=Number(raw),unit=$('storage-unit').value;
- if(raw===''||!Number.isFinite(value)||value<0){$('storage-bytes').textContent='—';$('storage-bits').textContent='—';$('storage-explain').textContent='El valor debe ser un número igual o mayor que cero.';return;}
- const bytes=value*byteFactors[unit],bits=bytes*8;
- $('storage-bytes').textContent=fmt(bytes)+' B';$('storage-bits').textContent=fmt(bits)+' bit';$('storage-explain').textContent=fmt(value)+' '+unit+' = '+fmt(bytes)+' bytes = '+fmt(bits)+' bits.';
-}
-$('storage-value').addEventListener('input',updateStorage);$('storage-unit').addEventListener('change',updateStorage);
-function updateAdc(){
- const raw=$('adc-hex').value.trim().replace(/^0x/i,''),width=Number($('adc-width').value);
- if(!/^[0-9a-fA-F]{1,4}$/.test(raw)){$('adc-binary').textContent='—';$('adc-decimal').textContent='—';$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código debe contener entre 1 y 4 dígitos hexadecimales.';return;}
- const value=parseInt(raw,16),max=2**width-1;
- if(value>max){$('adc-binary').textContent='—';$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El valor '+value+' supera el máximo '+max+' para un campo de '+width+' bits.';return;}
- const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/\B(?=(?:\d{4})+(?!\d))/g,' ').trim();
  $('adc-binary').textContent=grouped;$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código representa el entero sin signo '+value+', si el campo está definido como '+width+' bits sin signo.';
 }
 $('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener('change',updateAdc);
