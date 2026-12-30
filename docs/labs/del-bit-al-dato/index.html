@@ -91,12 +91,12 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="labhead"><div class="num">03</div><div><h2 id="h-signo">Ancho de palabra y signo</h2><p class="intro">Actividad para cambiar el ancho del patrón y comparar su interpretación como entero sin signo y en complemento a dos.</p></div></div>
 <div class="panel">
 <div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off"></div></div>
-<p class="hint">El patrón debe contener exactamente la cantidad de bits indicada. Los distintos patrones permiten comparar sus interpretaciones.</p>
+<p class="hint">El patrón utiliza el ancho seleccionado. Los distintos patrones permiten comparar las dos interpretaciones.</p>
 <div class="result-grid"><div class="result"><small>Sin signo</small><strong id="unsigned-out">251</strong></div><div class="result"><small>Complemento a dos</small><strong id="signed-out">−5</strong></div></div>
 <div class="output" id="signed-explain" aria-live="polite">Como el bit más significativo es 1, en complemento a dos interpretamos el valor como 251 − 256 = −5.</div>
 <p class="hint" id="signed-range">Con 8 bits: sin signo, 0 a 255; complemento a dos, −128 a 127.</p>
 </div>
-<details><summary>¿Cómo se obtiene un número negativo?</summary><ol class="steps"><li>Escribe el valor positivo con el ancho elegido.</li><li>Invierte cada bit (0 pasa a 1 y 1 pasa a 0).</li><li>Suma uno al resultado.</li></ol><p>Esta actividad utiliza complemento a dos, una representación habitual para enteros con signo en sistemas digitales.</p></details>
+<details><summary>¿Cómo se obtiene un número negativo?</summary><ol class="steps"><li>Representación del valor positivo con el ancho elegido.</li><li>Inversión de cada bit: 0 pasa a 1 y 1 pasa a 0.</li><li>Suma de uno al resultado obtenido.</li></ol><p>Esta actividad utiliza complemento a dos, una representación habitual para enteros con signo en sistemas digitales.</p></details>
 </section>
 <section class="lab" id="almacenamiento" aria-labelledby="h-storage">
 <div class="labhead"><div class="num">04</div><div><h2 id="h-storage">Unidades de información</h2><p class="intro">Actividad para convertir entre bits, bytes y unidades de almacenamiento, y comparar prefijos decimales y binarios.</p></div></div>
@@ -112,7 +112,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="panel">
 <div class="controls"><div class="field"><label for="adc-hex">Código hexadecimal</label><input id="adc-hex" type="text" value="03F" maxlength="4" autocomplete="off" spellcheck="false"></div><div class="field"><label for="adc-width">Ancho del campo</label><select id="adc-width"><option value="8">8 bits</option><option value="10">10 bits</option><option value="12" selected>12 bits</option><option value="14">14 bits</option><option value="16">16 bits</option></select></div></div>
 <div class="result-grid"><div class="result"><small>Patrón binario</small><strong id="adc-binary">0000 0011 1111</strong></div><div class="result"><small>Valor decimal</small><strong id="adc-decimal">63</strong></div><div class="result"><small>Patrones posibles</small><strong id="adc-count">4096</strong></div></div>
-<p class="status" id="adc-status" aria-live="polite">El código representa el entero sin signo 63, si el campo está definido como 12 bits sin signo.</p>
+<p class="status" id="adc-status" aria-live="polite">El patrón se interpreta como entero sin signo 63, si el campo está definido como 12 bits sin signo.</p>
 </div>
 <div class="panel">
 <h3>Datos necesarios para interpretar el código como magnitud física</h3>
@@ -123,7 +123,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="check"><input type="checkbox" id="meta-cal"><label for="meta-cal">Escala y calibración</label></div>
 <div class="check"><input type="checkbox" id="meta-pack"><label for="meta-pack">Orden y empaquetado de los datos</label></div>
 </div>
-<p class="output" id="meta-output" aria-live="polite">Todavía faltan datos de configuración. El código 63 no puede interpretarse directamente como volts o milivolts.</p>
+<p class="output" id="meta-output" aria-live="polite">Faltan datos de configuración. El código 63 no puede interpretarse directamente como volts o milivolts.</p>
 </div>
 <details><summary>¿Por qué no mostramos directamente un voltaje?</summary><p>Porque el mismo número digital puede corresponder a tensiones diferentes según el ADC, el rango de entrada, la referencia, la codificación, la calibración y el formato del registro. Este laboratorio enseña a reconocer qué sabemos y qué información falta; no simula un ADC específico.</p></details>
 </section>
@@ -197,7 +197,7 @@ $('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener
 const metaIds=['meta-width','meta-sign','meta-range','meta-cal','meta-pack'];
 function updateMeta(){
  const checked=metaIds.filter(id=>$(id).checked).length,names={'meta-width':'ancho','meta-sign':'signo','meta-range':'rango y referencia','meta-cal':'escala y calibración','meta-pack':'orden y empaquetado'},missing=metaIds.filter(id=>!$(id).checked).map(id=>names[id]);
- $('meta-output').textContent=missing.length?'Selección actual: '+checked+' de 5 aspectos. Aspectos pendientes: '+missing.join(', ')+'. La lista es orientativa; los valores y convenciones deben contrastarse con la documentación del dispositivo.':'Los cinco aspectos están seleccionados. La lista es orientativa: los valores y convenciones todavía deben contrastarse con el manual del digitalizador y del sistema.';
+ $('meta-output').textContent=missing.length?'Aspectos seleccionados: '+checked+' de 5 aspectos. Aspectos pendientes: '+missing.join(', ')+'. La lista es orientativa; los valores y convenciones deben contrastarse con la documentación del dispositivo.':'Los cinco aspectos están seleccionados. La lista es orientativa: los valores y convenciones todavía deben contrastarse con el manual del digitalizador y del sistema.';
 }
 metaIds.forEach(id=>$(id).addEventListener('change',updateMeta));
 updateBits();updateDecimal();updateBinary();updateSigned();updateStorage();updateAdc();updateMeta();
