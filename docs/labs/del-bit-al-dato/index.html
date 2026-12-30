@@ -9,7 +9,7 @@
 :root{color-scheme:light;--ink:#292634;--muted:#635e6e;--lav:#eae3f3;--lavline:#b8a6cd;--sky:#dfeaf5;--skyline:#a7bed4;--mint:#ddefe5;--mintline:#a4c5b2;--line:#c9c2d0;--focus:#315b87}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:#faf9fc;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:#244e78;text-decoration-thickness:.08em;text-underline-offset:.17em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:#244e78;text-decoration-thickness:.08em;text-underline-offset:.17em}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}\ninput[aria-invalid="true"]{border-color:#9b343b;box-shadow:0 0 0 2px #9b343b}
 header,main,footer{width:min(100% - 2rem,920px);margin-inline:auto}header{padding:2.2rem 0 1.2rem}
 .kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 h1,h2,h3{line-height:1.22}h1{font-size:clamp(2rem,5vw,3.1rem);margin:.4rem 0}h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 .5rem}h3{font-size:1.1rem;margin:0 0 .5rem}
@@ -75,7 +75,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="labhead"><div class="num">02</div><div><h2 id="h-conv">Conversiones entre bases</h2><p class="intro">Actividad para recorrer las conversiones de decimal a binario y de binario a decimal. Los ejemplos utilizan valores entre 0 y 255, representables con ocho bits. El procedimiento de divisiones sucesivas se encuentra disponible como explicación desplegable.</p></div></div>
 <div class="panel">
 <h3>Decimal → binario</h3>
-<div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22" aria-describedby="dec-hint dec-breakdown"></div></div>
+<div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22" aria-describedby="dec-hint dec-breakdown" aria-errormessage="dec-breakdown"></div></div>
 <p class="hint" id="dec-hint">El valor debe ser un número entero entre 0 y 255, ambos incluidos.</p>
 <div class="result-grid"><div class="result"><small>Binario en 8 bits</small><strong id="dec-bin">00010110</strong></div><div class="result"><small>Hexadecimal</small><strong id="dec-hex">0x16</strong></div></div>
 <div class="output" id="dec-breakdown" role="status" aria-live="polite">16 + 4 + 2 = 22. En binario: 00010110.</div>
@@ -83,7 +83,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 </div>
 <div class="panel">
 <h3>Binario → decimal</h3>
-<div class="controls"><div class="field"><label for="bin-input">Patrón binario (hasta 8 bits)</label><input id="bin-input" type="text" inputmode="numeric" pattern="[01]{1,8}" maxlength="8" value="10110" autocomplete="off" aria-describedby="bin-hint"></div></div>
+<div class="controls"><div class="field"><label for="bin-input">Patrón binario (hasta 8 bits)</label><input id="bin-input" type="text" inputmode="numeric" pattern="[01]{1,8}" maxlength="8" value="10110" autocomplete="off" aria-describedby="bin-hint bin-output" aria-errormessage="bin-output"></div></div>
 <div class="output" id="bin-output" role="status" aria-live="polite">10110₂ = 22₁₀</div>
 <p class="hint" id="bin-hint">Patrón de entre 1 y 8 posiciones, compuesto únicamente por 0 y 1.</p><p class="hint" id="bin-steps">16 + 4 + 2 = 22.</p>
 </div>
@@ -91,7 +91,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <section class="lab" id="ancho-signo" aria-labelledby="h-signo">
 <div class="labhead"><div class="num">03</div><div><h2 id="h-signo">Ancho de palabra y signo</h2><p class="intro">Actividad para cambiar el ancho del patrón y comparar su interpretación como entero sin signo y en complemento a dos.</p></div></div>
 <div class="panel">
-<div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off" aria-describedby="pattern-hint"></div></div>
+<div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off" aria-describedby="pattern-hint signed-explain" aria-errormessage="signed-explain"></div></div>
 <p class="hint" id="pattern-hint">El patrón debe tener el ancho seleccionado. Al reducirlo, se conservan los bits de la derecha y se descartan los de mayor peso, lo que puede cambiar el valor. Al ampliarlo, se agregan ceros a la izquierda para conservar el valor sin signo; si el patrón representaba un número negativo en complemento a dos, su valor con signo puede cambiar.</p>
 <p class="hint" id="width-note" aria-live="polite">El ejemplo inicial utiliza ocho bits.</p>
 <div class="result-grid"><div class="result"><small>Sin signo</small><strong id="unsigned-out">251</strong></div><div class="result"><small>Complemento a dos</small><strong id="signed-out">−5</strong></div></div>
@@ -103,7 +103,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <section class="lab" id="almacenamiento" aria-labelledby="h-storage">
 <div class="labhead"><div class="num">04</div><div><h2 id="h-storage">Unidades de información</h2><p class="intro">Actividad para convertir entre bits, bytes y unidades de almacenamiento, y comparar prefijos decimales y binarios.</p></div></div>
 <div class="panel">
-<div class="controls"><div class="field"><label for="storage-value">Cantidad</label><input id="storage-value" type="number" min="0" step="any" value="4" aria-describedby="storage-hint storage-explain"></div><div class="field"><label for="storage-unit">Unidad</label><select id="storage-unit"><option value="kB">kB (1000 bytes)</option><option value="KiB" selected>KiB (1024 bytes)</option><option value="MB">MB (1 000 000 bytes)</option><option value="MiB">MiB (1 048 576 bytes)</option><option value="B">B (bytes)</option><option value="bit">bit</option></select></div></div>
+<div class="controls"><div class="field"><label for="storage-value">Cantidad</label><input id="storage-value" type="number" min="0" step="any" value="4" aria-describedby="storage-hint storage-explain" aria-errormessage="storage-explain"></div><div class="field"><label for="storage-unit">Unidad</label><select id="storage-unit"><option value="kB">kB (1000 bytes)</option><option value="KiB" selected>KiB (1024 bytes)</option><option value="MB">MB (1 000 000 bytes)</option><option value="MiB">MiB (1 048 576 bytes)</option><option value="B">B (bytes)</option><option value="bit">bit</option></select></div></div>
 <p class="hint" id="storage-hint">La cantidad puede ser cero o mayor. Las equivalencias se muestran en bytes y bits.</p>
 <div class="result-grid"><div class="result"><small>Equivalencia en bytes</small><strong id="storage-bytes">4096 B</strong></div><div class="result"><small>Equivalencia en bits</small><strong id="storage-bits">32768 bit</strong></div></div>
 <p class="status" id="storage-explain" role="status" aria-live="polite">4 KiB = 4096 bytes = 32768 bits.</p>
@@ -113,7 +113,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <section class="lab" id="codigo-adquisicion" aria-labelledby="h-adc">
 <div class="labhead"><div class="num">05</div><div><h2 id="h-adc">Lectura de un código de adquisición</h2><p class="intro">Un código digital es un número interpretado según un formato acordado. Esta actividad presenta su conversión sin asumir de antemano su significado físico.</p></div></div>
 <div class="panel">
-<div class="controls"><div class="field"><label for="adc-hex">Código hexadecimal</label><input id="adc-hex" type="text" value="03F" maxlength="4" autocomplete="off" spellcheck="false" aria-describedby="adc-hint"></div><div class="field"><label for="adc-width">Ancho del campo</label><select id="adc-width"><option value="8">8 bits</option><option value="10">10 bits</option><option value="12" selected>12 bits</option><option value="14">14 bits</option><option value="16">16 bits</option></select></div></div>
+<div class="controls"><div class="field"><label for="adc-hex">Código hexadecimal</label><input id="adc-hex" type="text" value="03F" maxlength="4" autocomplete="off" spellcheck="false" aria-describedby="adc-hint adc-status" aria-errormessage="adc-status"></div><div class="field"><label for="adc-width">Ancho del campo</label><select id="adc-width"><option value="8">8 bits</option><option value="10">10 bits</option><option value="12" selected>12 bits</option><option value="14">14 bits</option><option value="16">16 bits</option></select></div></div>
 <p class="hint" id="adc-hint">Código de 1 a 4 dígitos hexadecimales. El ancho del campo debe ser compatible con el valor ingresado.</p>
 <div class="result-grid"><div class="result"><small>Patrón binario</small><strong id="adc-binary">0000 0011 1111</strong></div><div class="result"><small>Valor decimal</small><strong id="adc-decimal">63</strong></div><div class="result"><small>Patrones posibles</small><strong id="adc-count">4096</strong></div></div>
 <p class="status" id="adc-status" role="status" aria-live="polite">El patrón se interpreta como entero sin signo 63, si el campo está definido como 12 bits sin signo.</p>
