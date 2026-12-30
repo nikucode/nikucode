@@ -176,7 +176,7 @@ function updateBinary(){
 $('bin-input').addEventListener('input',updateBinary);
 function updateSigned(){
  const width=Number($('width-select').value),pattern=$('pattern-input').value.trim();
- if(!new RegExp('^[01]{'+width+'}.textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
+ if(!new RegExp('^[01]{'+width+'}\\$').test(pattern)){$('pattern-input').setAttribute('aria-invalid','true');$('unsigned-out').textContent='—';$('signed-out').textContent='—';$('signed-explain').textContent='El patrón debe contener exactamente '+width+' bits, usando solo 0 y 1.';$('signed-range').textContent='';return;}
  $('pattern-input').setAttribute('aria-invalid','false');const unsigned=parseInt(pattern,2),signed=pattern[0]==='1'?unsigned-2**width:unsigned;
  $('unsigned-out').textContent=String(unsigned);$('signed-out').textContent=String(signed);
  const maxUnsigned=2**width-1,minSigned=-(2**(width-1)),maxSigned=2**(width-1)-1;
