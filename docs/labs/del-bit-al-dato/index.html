@@ -22,7 +22,7 @@ section.lab{background:#fff;border:1px solid var(--line);border-radius:1rem;padd
 .controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end}.field{display:flex;flex-direction:column;gap:.28rem;min-width:min(100%,180px);flex:1}
 label{font-weight:650}input,select,button{font:inherit;color:var(--ink)}
 input[type=number],input[type=text],select{width:100%;min-height:2.7rem;padding:.45rem .6rem;background:white;border:1px solid #91899b;border-radius:.45rem}
-input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:#386e69;flex:0 0 auto}
+input[type=checkbox]{width:1.5rem;height:1.5rem;accent-color:#386e69;flex:0 0 auto}
 button{border:1px solid #8a8295;background:var(--lav);border-radius:.5rem;padding:.55rem .85rem;cursor:pointer;font-weight:650}button:hover{background:#ded3ec}
 .btnrow{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.8rem}.output{background:var(--mint);border:1px solid var(--mintline);border-radius:.65rem;padding:.85rem 1rem;margin:.8rem 0}
 .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin:.8rem 0}.result{background:white;border:1px solid #d8d2df;border-radius:.6rem;padding:.7rem;min-width:0}.result small{display:block;color:var(--muted)}
@@ -92,7 +92,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="labhead"><div class="num">03</div><div><h2 id="h-signo">Ancho de palabra y signo</h2><p class="intro">Actividad para cambiar el ancho del patrón y comparar su interpretación como entero sin signo y en complemento a dos.</p></div></div>
 <div class="panel">
 <div class="controls"><div class="field"><label for="width-select">Ancho del patrón</label><select id="width-select"><option value="4">4 bits</option><option value="8" selected>8 bits</option><option value="12">12 bits</option><option value="16">16 bits</option></select></div><div class="field"><label for="pattern-input">Patrón binario</label><input id="pattern-input" type="text" value="11111011" maxlength="16" inputmode="numeric" autocomplete="off" aria-describedby="pattern-hint"></div></div>
-<p class="hint" id="pattern-hint">El patrón debe tener el ancho seleccionado. Al reducirlo, la interfaz conserva los bits de la derecha; los bits de mayor peso que quedan fuera se descartan. Al ampliarlo, se agregan ceros a la izquierda. El mensaje de resultado indica qué cambio se realizó.</p>
+<p class="hint" id="pattern-hint">El patrón debe tener el ancho seleccionado. Al reducirlo, se conservan los bits de la derecha y se descartan los de mayor peso, lo que puede cambiar el valor. Al ampliarlo, se agregan ceros a la izquierda para conservar el valor sin signo; si el patrón representaba un número negativo en complemento a dos, su valor con signo puede cambiar.</p>
 <p class="hint" id="width-note" aria-live="polite">El ejemplo inicial utiliza ocho bits.</p>
 <div class="result-grid"><div class="result"><small>Sin signo</small><strong id="unsigned-out">251</strong></div><div class="result"><small>Complemento a dos</small><strong id="signed-out">−5</strong></div></div>
 <div class="output" id="signed-explain" role="status" aria-live="polite">Como el bit más significativo es 1, en complemento a dos interpretamos el valor como 251 − 256 = −5.</div>
@@ -123,8 +123,8 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <p>Este ejemplo recuerda que un código digital no debe interpretarse como una magnitud física sin conocer su formato y su escala. En mi práctica, los parámetros concretos del digitalizador y de CDAQ deberán confirmarse en la documentación autorizada y con el supervisor. Los valores de esta actividad son ilustrativos.</p>
 </div>
 <div class="panel">
-<h3>Datos necesarios para interpretar el código como magnitud física</h3>
-<div class="checklist">
+<h3 id="meta-heading">Datos necesarios para interpretar el código como magnitud física</h3>
+<div class="checklist" role="group" aria-labelledby="meta-heading">
 <div class="check"><input type="checkbox" id="meta-width"><label for="meta-width">Ancho del campo</label></div>
 <div class="check"><input type="checkbox" id="meta-sign"><label for="meta-sign">Formato con o sin signo</label></div>
 <div class="check"><input type="checkbox" id="meta-range"><label for="meta-range">Rango y referencia de entrada</label></div>
