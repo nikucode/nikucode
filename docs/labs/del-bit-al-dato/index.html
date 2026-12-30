@@ -78,7 +78,7 @@ details{margin:.9rem 0;border-top:1px solid #ded8e4;padding-top:.65rem}summary{c
 <div class="controls"><div class="field"><label for="dec-input">Número decimal (0 a 255)</label><input id="dec-input" type="number" min="0" max="255" step="1" value="22"></div></div>
 <div class="result-grid"><div class="result"><small>Binario en 8 bits</small><strong id="dec-bin">00010110</strong></div><div class="result"><small>Hexadecimal</small><strong id="dec-hex">0x16</strong></div></div>
 <div class="output" id="dec-breakdown" aria-live="polite">16 + 4 + 2 = 22. En binario: 00010110.</div>
-<details><summary>Ver las divisiones sucesivas por dos</summary><div id="division-steps"></div></details>
+<details><summary>Desarrollo de las divisiones sucesivas por dos</summary><div id="division-steps"></div></details>
 </div>
 <div class="panel">
 <h3>Binario → decimal</h3>
@@ -190,7 +190,7 @@ function updateAdc(){
  if(!/^[0-9a-fA-F]{1,4}$/.test(raw)){$('adc-binary').textContent='—';$('adc-decimal').textContent='—';$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código debe contener entre 1 y 4 dígitos hexadecimales.';return;}
  const value=parseInt(raw,16),max=2**width-1;
  if(value>max){$('adc-binary').textContent='—';$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El valor '+value+' supera el máximo '+max+' para un campo de '+width+' bits.';return;}
- const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/\\B(?=(?:.{4})+(?!\\d))/g,' ').trim();
+ const binary=value.toString(2).padStart(width,'0'),grouped=binary.replace(/\B(?=(?:\d{4})+(?!\d))/g,' ').trim();
  $('adc-binary').textContent=grouped;$('adc-decimal').textContent=String(value);$('adc-count').textContent=String(2**width);$('adc-status').textContent='El código representa el entero sin signo '+value+', si el campo está definido como '+width+' bits sin signo.';
 }
 $('adc-hex').addEventListener('input',updateAdc);$('adc-width').addEventListener('change',updateAdc);
